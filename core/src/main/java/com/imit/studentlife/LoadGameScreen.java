@@ -34,7 +34,6 @@ public class LoadGameScreen implements Screen {
         // escape - назад
         if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new MenuScreen(game));
-            dispose(); // Очищаем память экрана сохранений
         }
 
         game.batch.begin();
