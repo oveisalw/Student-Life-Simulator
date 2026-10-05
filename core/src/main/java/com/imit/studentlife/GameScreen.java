@@ -12,6 +12,7 @@ public class GameScreen implements  Screen {
     private Player player;
     private Texture backgroundTexture;
     private ShapeRenderer shapeRenderer;
+//    private float printTimer = 0;  TEST
 
     public GameScreen(StudentLifeGame game) {this. game = game;}
 
@@ -43,6 +44,15 @@ public class GameScreen implements  Screen {
         shapeRenderer.setColor(1, 0, 0, 1);
         shapeRenderer.rect(player.getX(), player.getY(), 32, 32);
         shapeRenderer.end();
+
+//        printTimer += delta;             TEST
+//        if (printTimer >= 1f) {
+//            printTimer = 0;
+//            Resource res = player.getResource();
+//            System.out.println("Сытость: " + res.getHunger());
+//            System.out.println("Сон: " + res.getSleep());
+//            System.out.println("Настроение: " + res.getMood());
+//        }
     }
 
     @Override public void resize(int width, int height) {}
@@ -57,4 +67,5 @@ public class GameScreen implements  Screen {
         if (backgroundTexture != null) backgroundTexture.dispose();
         if (shapeRenderer != null) shapeRenderer.dispose();
     }
+
 }
