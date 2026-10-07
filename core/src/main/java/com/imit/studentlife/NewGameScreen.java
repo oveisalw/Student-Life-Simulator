@@ -20,8 +20,8 @@ public class NewGameScreen implements Screen {
     private final float BTN_HEIGHT = 50f;
     private final float BTN_SPACING = 25f;
 
-    // Области клика для трех новых кнопок
-    private Rectangle rectStartNewGame;
+    // Области клика для кнопок
+    private Rectangle rectSelectChar;
     private Rectangle rectNoName1;
     private Rectangle rectNoName2;
 
@@ -35,7 +35,7 @@ public class NewGameScreen implements Screen {
     public void show() {
         backgroundTexture = new Texture("newgame_bg.jpg");
         font = new BitmapFont();
-        font.getData().setScale(1.8f); // Настраиваем размер шрифта
+        font.getData().setScale(1.8f);
         touchPoint = new Vector3();
 
         // Центрируем кнопки по X: (1280 / 2) - (400 / 2) = 440
@@ -45,7 +45,7 @@ public class NewGameScreen implements Screen {
         float startY = 380f;
 
         // Рассчитываем прямоугольники для кнопок
-        rectStartNewGame = new Rectangle(btnX, startY, BTN_WIDTH, BTN_HEIGHT);
+        rectSelectChar = new Rectangle(btnX, startY, BTN_WIDTH, BTN_HEIGHT);
         rectNoName1    = new Rectangle(btnX, startY - (BTN_HEIGHT + BTN_SPACING), BTN_WIDTH, BTN_HEIGHT);
         rectNoName2    = new Rectangle(btnX, startY - (BTN_HEIGHT + BTN_SPACING) * 2, BTN_WIDTH, BTN_HEIGHT);
     }
@@ -58,17 +58,19 @@ public class NewGameScreen implements Screen {
         // Кнопка ESCAPE возвращает игрока обратно в главное меню
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new MenuScreen(game));
+            dispose();
             return;
         }
 
-        // Логика опроса мыши (клики по заглушкам)
+        // Логика опроса мыши (клики по кнопкам)
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             touchPoint.set(Gdx.input.getX(), Gdx.input.getY(), 0);
             game.camera.unproject(touchPoint);
 
-            if (rectStartNewGame.contains(touchPoint.x, touchPoint.y)) {
-                game.setScreen(new GameScreen(game));
-                return;
+            if (rectSelectChar.contains(touchPoint.x, touchPoint.y)) {
+                System.out.println("-> Клик: ВЫБРАТЬ ПЕРСОНАЖА");
+                game.setScreen(new CharacterSelectionScreen(game));
+                dispose();
             }
             else if (rectNoName1.contains(touchPoint.x, touchPoint.y)) {
                 System.out.println("-> Клик: КНОПКА БЕЗ НАЗВАНИЯ 1");
@@ -84,9 +86,8 @@ public class NewGameScreen implements Screen {
         // Рисуем задний фон
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
 
-        // Рисуем три текстовые надписи кнопок
-        // Смещение по осям подобрано, чтобы текст был визуально по центру областей клика
-        font.draw(game.batch, "START NEW GAME", rectStartNewGame.x + 80, rectStartNewGame.y + 32);
+        // Рисуем текст кнопок
+        font.draw(game.batch, "SELECT CHARACTER", rectSelectChar.x + 60, rectSelectChar.y + 32);
         font.draw(game.batch, "NO NAME", rectNoName1.x + 70, rectNoName1.y + 32);
         font.draw(game.batch, "NO NAME", rectNoName2.x + 70, rectNoName2.y + 32);
 
