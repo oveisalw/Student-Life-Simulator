@@ -33,6 +33,19 @@ public class Resource {
         return Math.max(MIN, Math.min(MAX, value));
     }
 
+    public void eat(float amount) {
+        hunger = clamp(hunger + amount);
+        money -= 150f;
+    }
+    public void rest(float hours) {
+        sleep = clamp(sleep + hours * 10f);
+    }
+    public void study(float amount) {
+        knowledge = clamp(knowledge + amount);
+        sleep = clamp(sleep - amount * 2f);
+    }
+
+
     public float getHunger() { return hunger; }
     public float getSleep() { return sleep; }
     public float getMood() { return mood; }

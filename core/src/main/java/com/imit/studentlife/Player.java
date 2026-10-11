@@ -3,6 +3,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
 public class Player {
+    public static final float WIDTH = 60f;
+    public static final float HEIGHT = 100f;
     private float x, y;
     private float speed = 150f;
     private Resource resource = new Resource();
@@ -27,8 +29,8 @@ public class Player {
         if (Gdx.input.isKeyPressed(Input.Keys.D)) x += speed * delta;
     }
     private void checkBounds() {
-        x = Math.max(0, Math.min(1280 - 32, x)); // для квадрата 32 * 32
-        y = Math.max(0, Math.min(720 - 32, y));  // для квадрата 32 * 32
+        x = Math.max(0, Math.min(1280 - WIDTH, x)); // для квадрата 32 * 32
+        y = Math.max(0, Math.min(720 - HEIGHT, y));  // для квадрата 32 * 32
     }
 
 }
