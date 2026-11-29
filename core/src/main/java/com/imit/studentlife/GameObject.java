@@ -4,6 +4,7 @@ public class GameObject {
     public static final String FOOD = "food";
     public static final String BED = "bed";
     public static final String LIBRARY = "library";
+    public static final String DESK = "desk"; // Парта в корпусе
     private float x, y;
     private float size = 32f;
     private String type;

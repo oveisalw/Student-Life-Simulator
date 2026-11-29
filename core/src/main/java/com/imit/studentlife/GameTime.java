@@ -1,13 +1,15 @@
 package com.imit.studentlife;
 
 public class GameTime {
-    private static final float GAME_MINUTES_PER_SECOND = 1f;
+    // 1 игровая минута = 1 реальная секунда (можешь сделать 0.5f, чтобы бежало быстрее)
+    private static final float GAME_MINUTES_PER_SECOND = 10f;
     private static final float MINUTES_PER_DAY = 24 * 60;
+
     private float timeInMinutes;
     private int day;
 
     public GameTime() {
-        this.timeInMinutes = 8 * 60;
+        this.timeInMinutes = 8 * 60; // Старт в 8:00 утра
         this.day = 1;
     }
 
@@ -17,27 +19,17 @@ public class GameTime {
         if (timeInMinutes >= MINUTES_PER_DAY) {
             timeInMinutes -= MINUTES_PER_DAY;
             day++;
-            onNewDay();
+            System.out.println("=== Наступил день " + day + " ==="); // Для проверки в консоли
         }
     }
 
-    private void onNewDay() {
-        System.out.println("День " + day + " начался");
-        // СЮДА МОЖНО ДОАВИТЬ ЛОГИКУ НОВОГО ДНЯ
-    }
-
-    public int getHour() {
-        return (int) (timeInMinutes / 60);
-    }
-    public int getMinute() {
-        return (int) (timeInMinutes % 60);
-    }
-    public int getDay() {
-        return day;
-    }
-
-    //ГЕТТЕРЫ И СЕТТЕРЫ ДЛЯ СОХРАНЕНИЯ
+    // --- Эти методы уже должны быть ---
+    public int getHour() { return (int) (timeInMinutes / 60); }
+    public int getMinute() { return (int) (timeInMinutes % 60); }
+    public int getDay() { return day; }
     public float getTimeInMinutes() { return timeInMinutes; }
+
+    // Для сохранения
     public void setTimeInMinutes(float v) { this.timeInMinutes = v; }
     public void setDay(int d) { this.day = d; }
 }
