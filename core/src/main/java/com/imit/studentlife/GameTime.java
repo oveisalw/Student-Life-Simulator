@@ -36,7 +36,8 @@ public class GameTime {
         return day;
     }
 
-    // СЕТТЕРЫ ДЛЯ СОХРАНЕНИЯ
+    //ГЕТТЕРЫ И СЕТТЕРЫ ДЛЯ СОХРАНЕНИЯ
+    public float getTimeInMinutes() { return timeInMinutes; }
     public void setTimeInMinutes(float v) { this.timeInMinutes = v; }
     public void setDay(int d) { this.day = d; }
 }

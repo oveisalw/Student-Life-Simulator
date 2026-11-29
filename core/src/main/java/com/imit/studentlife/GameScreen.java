@@ -16,19 +16,35 @@ public class GameScreen implements Screen {
     private Texture playerTexture; // Текстура персонажа вместо квадрата
     private Array<GameObject> objects = new Array<>();
     private ShapeRenderer shapeRenderer = new ShapeRenderer();
+    private GameTime gameTime = new GameTime();
 
+    // 1. Для новой игры (как было раньше)
     public GameScreen(StudentLifeGame game) {
         this.game = game;
+    }
+
+    // 2. Для загрузки сохранения
+    public GameScreen(StudentLifeGame game, Player loadedPlayer, GameTime loadedTime) {
+        this.game = game;
+        this.player = loadedPlayer;
+        this.gameTime = loadedTime;
     }
 
     @Override
     public void show() {
         backgroundTexture = new Texture("game_bg.jpg");
-        // Загружаем картинку персонажа (например, можете использовать тот же первый кадр или любую другую текстуру)
-        playerTexture = new Texture("char_stasy.png");
+        playerTexture = new Texture("char_stasy.png"); // если у тебя тут текстура
+        shapeRenderer = new ShapeRenderer();
 
-        player = new Player(640, 360);
+        // Создаем игрока и время ТОЛЬКО если они не были переданы
+        if (player == null) {
+            player = new Player(640, 360);
+        }
+        if (gameTime == null) {
+            gameTime = new GameTime();
+        }
 
+        // Объекты
         objects.add(new GameObject(200, 200, GameObject.FOOD));
         objects.add(new GameObject(800, 400, GameObject.BED));
         objects.add(new GameObject(500, 600, GameObject.LIBRARY));
@@ -43,6 +59,8 @@ public class GameScreen implements Screen {
 
         // Обновляем логику движения игрока
         player.update(delta);
+
+        gameTime.update(delta);
 
         // Взаимодействие (E)
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
@@ -62,6 +80,20 @@ public class GameScreen implements Screen {
             System.out.println("Настроение: " + r.getMood());
             System.out.println("Деньги: " + r.getMoney());
             System.out.println();
+        }
+
+        // Сохранить (F5)
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F5)) {
+            SaveManager.saveGame(player, gameTime); // Убедись, что gameTime создан в GameScreen!
+        }
+
+        // Загрузить (F9)
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) {
+            if (SaveManager.loadGame(player, gameTime)) {
+                System.out.println("Игра загружена!");
+            } else {
+                System.out.println("Сохранение не найдено!");
+            }
         }
 
         // Очищаем экран

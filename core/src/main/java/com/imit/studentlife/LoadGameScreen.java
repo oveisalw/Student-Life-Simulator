@@ -9,9 +9,11 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 
 public class LoadGameScreen implements Screen {
     private final StudentLifeGame game;
-
     private Texture backgroundTexture;
-    private BitmapFont font;           // Шрифт
+    private BitmapFont font;
+
+    // Проверяем, есть ли файл сохранения
+    private boolean hasSave;
 
     public LoadGameScreen(StudentLifeGame game) {
         this.game = game;
@@ -19,30 +21,45 @@ public class LoadGameScreen implements Screen {
 
     @Override
     public void show() {
-        backgroundTexture = new Texture("settings_bg.jpg");
-
+        backgroundTexture = new Texture("settings_bg.jpg"); // или твой фон
         font = new BitmapFont();
-        font.getData().setScale(2.5f); // текст загрузки
+        font.getData().setScale(2.0f);
+
+        // Проверяем наличие файла
+        hasSave = Gdx.files.local("save.json").exists();
     }
 
     @Override
     public void render(float delta) {
-        // Очищаем экран
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // escape - назад
-        if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
+        // Выход по Escape
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new MenuScreen(game));
+            return;
+        }
+
+        // Обработка клика (загрузка)
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT) && hasSave) {
+            Player player = new Player(640, 360);
+            GameTime gameTime = new GameTime();
+
+            if (SaveManager.loadGame(player, gameTime)) {
+                // Передаем загруженные данные в GameScreen
+                game.setScreen(new GameScreen(game, player, gameTime));
+                return;
+            }
         }
 
         game.batch.begin();
-
-        // 1. фон (1280х720)
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
 
-        // заглушка
-        font.draw(game.batch, "SAVE LIST IS EMPTY", 400, 370);
+        if (hasSave) {
+            font.draw(game.batch, "SAVE FOUND. CLICK TO LOAD.", 350, 400);
+        } else {
+            font.draw(game.batch, "SAVE LIST IS EMPTY", 450, 400);
+        }
 
         game.batch.end();
     }
