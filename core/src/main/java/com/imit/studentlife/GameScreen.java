@@ -162,6 +162,15 @@ public class GameScreen implements Screen {
         font.draw(game.batch, "Время: " + gameTime.getHour() + ":" + String.format("%02d", gameTime.getMinute()), 20, 700);
         font.draw(game.batch, schedule.getCurrentClassName(gameTime), 20, 670);
         game.batch.end();
+
+        if (ExamManager.isExamDay(gameTime)) {
+            // Проводим экзамен
+            boolean passed = ExamManager.takeExam(player);
+
+            // Переключаем экран на Победу или Поражение
+            game.setScreen(new EndGameScreen(game, passed));
+            return; // Важно! Выходим из render, чтобы не рисовать игру дальше
+        }
     }
 
     private void interact(GameObject obj) {

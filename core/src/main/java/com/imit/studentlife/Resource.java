@@ -58,4 +58,19 @@ public class Resource {
     public void setMood(float v) { this.mood = clamp(v); }
     public void setKnowledge(float v) { this.knowledge = clamp(v); }
     public void setMoney(float v) { this.money = Math.max(0, v); }
+
+    // Проверка на голод (нужна для экзамена)
+    public boolean isStarving() {
+        return hunger <= 0f;
+    }
+
+    // Проверка на усталость (нужна для экзамена)
+    public boolean isExhausted() {
+        return sleep <= 0f;
+    }
+
+    // Проверка на плохое настроение (нужна для экзамена)
+    public boolean isDepressed() {
+        return mood < 20f;
+    }
 }

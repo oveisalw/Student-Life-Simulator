@@ -2,7 +2,7 @@ package com.imit.studentlife;
 
 public class GameTime {
     // 1 игровая минута = 1 реальная секунда (можешь сделать 0.5f, чтобы бежало быстрее)
-    private static final float GAME_MINUTES_PER_SECOND = 10f;
+    private static final float GAME_MINUTES_PER_SECOND = 20f;
     private static final float MINUTES_PER_DAY = 24 * 60;
 
     private float timeInMinutes;
