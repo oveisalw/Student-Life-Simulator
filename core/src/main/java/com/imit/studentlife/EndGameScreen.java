@@ -40,12 +40,12 @@ public class EndGameScreen implements Screen {
 
         game.batch.begin();
         if (isWin) {
-            font.setColor(0, 1, 0, 1); // Зеленый
+            font.setColor(0, 1, 0, 1); // зеленый
             font.draw(game.batch, "СЕССИЯ СДАНА!", 300, 400);
             font.setColor(1, 1, 1, 1);
             font.draw(game.batch, "Вы перешли на следующий курс", 250, 300);
         } else {
-            font.setColor(1, 0, 0, 1); // Красный
+            font.setColor(1, 0, 0, 1); // красный
             font.draw(game.batch, "ОТЧИСЛЕНИЕ...", 350, 400);
             font.setColor(1, 1, 1, 1);
             font.draw(game.batch, "Вы не сдали сессию", 350, 300);

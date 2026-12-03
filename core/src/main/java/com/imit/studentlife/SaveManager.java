@@ -46,10 +46,10 @@ public class SaveManager {
             Json json = new Json();
             SaveData data = json.fromJson(SaveData.class, file.readString());
 
-            // Восстанавливаем позицию
+            // восстанавливаем позицию
             player.setPosition(data.x, data.y);
 
-            // Восстанавливаем ресурсы
+            // восстанавливаем ресурсы
             Resource r = player.getResource();
             r.setHunger(data.hunger);
             r.setSleep(data.sleep);
@@ -57,7 +57,7 @@ public class SaveManager {
             r.setMood(data.mood);
             r.setMoney(data.money);
 
-            // Восстанавливаем время
+            // восстанавливаем время
             gameTime.setTimeInMinutes(data.timeInMinutes);
             gameTime.setDay(data.day);
 

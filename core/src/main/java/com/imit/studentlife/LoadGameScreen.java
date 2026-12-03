@@ -11,9 +11,7 @@ public class LoadGameScreen implements Screen {
     private final StudentLifeGame game;
     private Texture backgroundTexture;
     private BitmapFont font;
-
-    // Проверяем, есть ли файл сохранения
-    private boolean hasSave;
+    private boolean hasSave; // проверяем, есть ли файл сохранения
 
     public LoadGameScreen(StudentLifeGame game) {
         this.game = game;
@@ -21,37 +19,39 @@ public class LoadGameScreen implements Screen {
 
     @Override
     public void show() {
-        backgroundTexture = new Texture("settings_bg.jpg"); // или твой фон
-        font = new BitmapFont();
-        font.getData().setScale(2.0f);
+        backgroundTexture = new Texture("settings_bg.jpg"); // загружаем фон экрана
+        font = new BitmapFont(); // стандартный шрифт (пока английский)
+        font.getData().setScale(2.0f); // увеличиваем размер текста
 
-        // Проверяем наличие файла
+        // проверяем наличие файла сохранения на диске
         hasSave = Gdx.files.local("save.json").exists();
     }
 
     @Override
     public void render(float delta) {
+        // очищаем экран (чёрный цвет)
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // Выход по Escape
+        // выход обратно в меню по клавише Escape
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new MenuScreen(game));
             return;
         }
 
-        // Обработка клика (загрузка)
+        // если есть сохранение и игрок кликнул мышкой — загружаем игру
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT) && hasSave) {
-            Player player = new Player(640, 360);
-            GameTime gameTime = new GameTime();
+            Player player = new Player(640, 360); // создаём временного игрока
+            GameTime gameTime = new GameTime();   // создаём временное время
 
+            // загружаем данные из файла в этих игрока и время
             if (SaveManager.loadGame(player, gameTime)) {
-                // Передаем загруженные данные в GameScreen
-                game.setScreen(new GameScreen(game, player, gameTime));
+                game.setScreen(new GameScreen(game, player, gameTime)); // переходим в игру
                 return;
             }
         }
 
+        // отрисовка фона и текста
         game.batch.begin();
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
 
@@ -71,6 +71,7 @@ public class LoadGameScreen implements Screen {
 
     @Override
     public void dispose() {
+        // освобождаем память при закрытии экрана
         if (backgroundTexture != null) backgroundTexture.dispose();
         if (font != null) font.dispose();
     }
