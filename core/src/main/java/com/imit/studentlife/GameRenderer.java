@@ -17,7 +17,7 @@ public class GameRenderer {
 
     public GameRenderer(StudentLifeGame game) {
         this.game = game;
-        backgroundTexture = new Texture("game_bg.jpg");
+        backgroundTexture = new Texture("game_bg.png");
         playerTexture = new Texture("char_stasy.png");
         shapeRenderer = new ShapeRenderer();
 
@@ -25,7 +25,6 @@ public class GameRenderer {
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("font.ttf"));
         FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
         parameter.size = 24;
-        // Исправлена строка с русскими буквами
         parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789:!?., ";
         font = generator.generateFont(parameter);
         hud = new GameHUD(font);
@@ -42,23 +41,12 @@ public class GameRenderer {
         game.batch.draw(playerTexture, model.player.getX(), model.player.getY(), Player.WIDTH, Player.HEIGHT);
         game.batch.end();
 
-        // 2. Отрисовка объектов (квадратов)
+        // 2. Отрисовка квадрата только для Студента Васи
         shapeRenderer.setProjectionMatrix(game.camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
 
-        for (GameObject obj : model.objects) {
-            switch (obj.getType()) {
-                case GameObject.FOOD:    shapeRenderer.setColor(1f, 0.5f, 1f, 1f); break;
-                case GameObject.BED:     shapeRenderer.setColor(0.5f, 0f, 1f, 1f); break;
-                case GameObject.LIBRARY: shapeRenderer.setColor(1f, 1f, 0f, 1f); break;
-                case GameObject.DESK:    shapeRenderer.setColor(1f, 0f, 0f, 1f); break;
-                default:                 shapeRenderer.setColor(0.5f, 0.5f, 0.5f, 1f);
-            }
-            shapeRenderer.rect(obj.getX(), obj.getY(), obj.getSize(), obj.getSize());
-        }
-
-        // Отрисовка NPC (зеленые квадраты)
         for (NPC npc : model.npcs) {
+            if (!npc.getName().equals("Студент Вася")) continue;
             shapeRenderer.setColor(0f, 1f, 0f, 1f);
             shapeRenderer.rect(npc.getX(), npc.getY(), 32, 32);
         }
@@ -77,24 +65,11 @@ public class GameRenderer {
             Gdx.gl.glDisable(GL20.GL_BLEND);
         }
 
-        // 4. Отрисовка текста (подписи, имена, расписание)
-        // ВАЖНО: это должно быть ДО вызова HUD, чтобы HUD был поверх ночи
+        // 4. Отрисовка текста (имя только для Васи и расписание)
         game.batch.begin();
 
-        // Подписи объектов
-        for (GameObject obj : model.objects) {
-            String label = "";
-            switch (obj.getType()) {
-                case GameObject.FOOD:    label = "Столовая"; break;
-                case GameObject.BED:     label = "Кровать"; break;
-                case GameObject.LIBRARY: label = "Библиотека"; break;
-                case GameObject.DESK:    label = "Парта"; break;
-            }
-            font.draw(game.batch, label, obj.getX() - 10, obj.getY() + 45);
-        }
-
-        // Имена NPC
         for (NPC npc : model.npcs) {
+            if (!npc.getName().equals("Студент Вася")) continue;
             font.draw(game.batch, npc.getName(), npc.getX(), npc.getY() + 40);
         }
 
