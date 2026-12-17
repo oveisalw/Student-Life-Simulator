@@ -21,6 +21,11 @@ public class GameScreen implements Screen {
         this.model = new GameModel(loadedPlayer, loadedTime);
     }
 
+    public GameScreen(StudentLifeGame game, GameModel model) {
+        this.game = game;
+        this.model = model;
+    }
+
     @Override
     public void show() {
         renderer = new GameRenderer(game);
@@ -35,6 +40,7 @@ public class GameScreen implements Screen {
         // Проверка экзамена
         if (ExamManager.isExamDay(model.gameTime)) {
             boolean passed = ExamManager.takeExam(model.player);
+            dispose();
             game.setScreen(new EndGameScreen(game, passed));
             return;
         }
@@ -102,9 +108,8 @@ public class GameScreen implements Screen {
                 System.out.println("Поел. Сытость: " + r.getHunger());
                 break;
             case GameObject.BED:
-                r.rest(8);
-                System.out.println("Поспал. Сон: " + r.getSleep());
-                break;
+                game.setScreen(new DormCorridorScreen(game, model));
+                return;
             case GameObject.LIBRARY:
                 r.study(10);
                 System.out.println("Поучился. Знания: " + r.getKnowledge());

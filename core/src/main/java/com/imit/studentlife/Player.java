@@ -31,8 +31,8 @@ public class Player {
     }
 
     private void checkBounds() {
-        x = Math.max(0, Math.min(1280 - WIDTH, x)); // для квадрата 32 * 32
-        y = Math.max(0, Math.min(720 - HEIGHT, y));  // для квадрата 32 * 32
+        x = Math.max(0, Math.min(1280 - WIDTH, x)); // для персонажа 60 * 100
+        y = Math.max(0, Math.min(720 - HEIGHT, y));  // для персонажа 60 * 100
     }
 
     public void setPosition(float x, float y) {

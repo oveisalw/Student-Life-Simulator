@@ -20,7 +20,7 @@ public class StudentLifeGame extends Game {
         camera = new OrthographicCamera();
         camera.setToOrtho(false, 1280, 720);
 
-        // Просто загружаем музыку, но НЕ включаем её здесь!
+        // загружаем музыку, но не включаем её здесь
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("menu_music.mp3"));
         backgroundMusic.setLooping(true);
         backgroundMusic.setVolume(0.5f);

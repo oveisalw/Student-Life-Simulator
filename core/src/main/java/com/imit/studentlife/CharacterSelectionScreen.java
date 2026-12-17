@@ -129,7 +129,6 @@ public class CharacterSelectionScreen implements Screen {
             else if (rectCharacter.contains(touchPoint.x, touchPoint.y)) {
                 System.out.println("-> Персонаж выбран! Запуск игры (GameScreen)...");
                 game.setScreen(new GameScreen(game));
-                dispose();
                 return;
             }
         }

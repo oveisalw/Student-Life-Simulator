@@ -2,7 +2,7 @@ package com.imit.studentlife;
 
 public class GameTime {
     // скорость времени: 20 игровых минут за 1 реальную секунду (1 день = 72 секунды)
-    private static final float GAME_MINUTES_PER_SECOND = 30f;
+    private static final float GAME_MINUTES_PER_SECOND = 10f;
 
     // количество минут в сутках (24 часа * 60 минут)
     private static final float MINUTES_PER_DAY = 24 * 60;
