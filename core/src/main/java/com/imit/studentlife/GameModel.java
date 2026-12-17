@@ -22,11 +22,14 @@ public class GameModel {
         walls = new Array<>(); // <-- Инициализируем список стен
         eventManager = new EventManager();
 
-        //кликабельные места
-        objects.add(new GameObject(1030, 260, GameObject.FOOD));
-        objects.add(new GameObject(230, 250, GameObject.BED));
-        objects.add(new GameObject(965, 495, GameObject.LIBRARY));
-        objects.add(new GameObject(635, 485, GameObject.DESK));
+        // Кликабельные двери зданий
+        objects.add(new GameObject(1030, 260, GameObject.FOOD));      // Столовая
+        objects.add(new GameObject(230, 250, GameObject.BED));        // Общежитие
+        objects.add(new GameObject(635, 485, GameObject.DESK));       // Главный корпус ОГУ
+        objects.add(new GameObject(340, 515, GameObject.CORPUS_1));   // Вход в Корпус № 1
+        objects.add(new GameObject(965, 515, GameObject.CORPUS_2));   // Вход в Корпус № 2
+
+
 
         //стены
         //столовка
@@ -43,7 +46,7 @@ public class GameModel {
         walls.add(new Rectangle(545, 190, 175, 28));
 
 
-        npcs.add(new NPC(340, 495, "Преподаватель"));
+        //npcs.add(new NPC(340, 495, "Преподаватель"));
         npcs.add(new NPC(325, 310, "Студент Вася"));
     }
 

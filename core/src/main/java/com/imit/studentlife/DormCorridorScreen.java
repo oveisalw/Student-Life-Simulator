@@ -13,7 +13,7 @@ public class DormCorridorScreen implements Screen {
     private GameModel model;
 
     private Texture backgroundTexture;
-    private Texture playerTexture; // 👈 Добавили текстуру игрока
+    private PlayerAnimator playerAnimator;
     private BitmapFont font;
 
     private float doorX = 600f;
@@ -29,13 +29,13 @@ public class DormCorridorScreen implements Screen {
 
     @Override
     public void show() {
-        backgroundTexture = new Texture("corridor_bg.jpg");
-        playerTexture = new Texture("char_stasy.png"); // 👈 Загружаем спрайт игрока
+        backgroundTexture = new Texture("corridor_bg.png");
+        playerAnimator = new PlayerAnimator();
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("font.ttf"));
         FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
         parameter.size = 32;
-        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789:!?., ESCesc";
+        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789:!?.,- ESCesc";
         font = generator.generateFont(parameter);
         generator.dispose();
     }
@@ -45,13 +45,13 @@ public class DormCorridorScreen implements Screen {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // Управление игроком
+        playerAnimator.update(delta);
+
         if (Gdx.input.isKeyPressed(Input.Keys.W)) playerY += 200f * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.S)) playerY -= 200f * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.A)) playerX -= 200f * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.D)) playerX += 200f * delta;
 
-        // Вход в комнату
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             if (Math.abs(playerX - doorX) < 60f && Math.abs(playerY - doorY) < 60f) {
                 game.setScreen(new DormRoomScreen(game, model));
@@ -60,7 +60,6 @@ public class DormCorridorScreen implements Screen {
             }
         }
 
-        // Выход в игру
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new GameScreen(game, model));
             dispose();
@@ -70,12 +69,8 @@ public class DormCorridorScreen implements Screen {
         game.batch.begin();
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
 
-        // Дверь (текст)
         font.draw(game.batch, "Дверь в комнату", doorX - 100, doorY + 100);
-
-        // 👇 Рисуем персонажа вместо текста
-        game.batch.draw(playerTexture, playerX, playerY, Player.WIDTH, Player.HEIGHT);
-
+        game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, Player.WIDTH, Player.HEIGHT);
         font.draw(game.batch, "ESC - выйти в игру", 20, 50);
 
         game.batch.end();
@@ -89,7 +84,7 @@ public class DormCorridorScreen implements Screen {
     @Override
     public void dispose() {
         if (backgroundTexture != null) backgroundTexture.dispose();
-        if (playerTexture != null) playerTexture.dispose(); // 👈 Освобождаем память
+        if (playerAnimator != null) playerAnimator.dispose();
         if (font != null) font.dispose();
     }
 }

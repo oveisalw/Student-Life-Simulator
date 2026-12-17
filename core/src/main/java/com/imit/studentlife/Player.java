@@ -3,8 +3,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
 public class Player {
-    public static final float WIDTH = 60f;
-    public static final float HEIGHT = 100f;
+    public static final float WIDTH = 64f;
+    public static final float HEIGHT = 64f;
     private float x, y;
     private float speed = 150f;
     private Resource resource = new Resource();
