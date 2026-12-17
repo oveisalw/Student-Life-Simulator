@@ -104,10 +104,10 @@ public class GameScreen implements Screen {
         Resource r = model.player.getResource();
         switch(obj.getType()) {
             case GameObject.CORPUS_1:
-                game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 1, "Преподаватель Иванов И.И."));
+                game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 1, "Доцент Иванова Е.В."));
                 return;
             case GameObject.CORPUS_2:
-                game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 2, "Доцент Петрова А.С."));
+                game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 2, "Профессор Петров А.С."));
                 return;
             case GameObject.FOOD:
                 r.eat(30);

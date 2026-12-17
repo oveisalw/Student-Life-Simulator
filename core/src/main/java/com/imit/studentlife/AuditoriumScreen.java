@@ -4,9 +4,11 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
@@ -21,15 +23,19 @@ public class AuditoriumScreen implements Screen {
     private TiledMap map;
     private OrthogonalTiledMapRenderer mapRenderer;
     private PlayerAnimator playerAnimator;
-    private ShapeRenderer shapeRenderer;
     private BitmapFont font;
+
+    // Текстура и анимация преподавателя (общая для 1 и 2 корпуса)
+    private Texture teacherSheet;
+    private Animation<TextureRegion> teacherAnimation;
+    private float teacherStateTime = 0f;
 
     private float playerX = 600f;
     private float playerY = 100f;
     private float speed = 200f;
 
     // Преподаватель за столом слева
-    private float teacherX = 95f;
+    private float teacherX = 135f;
     private float teacherY = 435f;
 
     private float deskX = 450f;
@@ -49,7 +55,16 @@ public class AuditoriumScreen implements Screen {
         mapRenderer = new OrthogonalTiledMapRenderer(map, 2f);
 
         playerAnimator = new PlayerAnimator();
-        shapeRenderer = new ShapeRenderer();
+
+        // Выбираем нужную картинку в зависимости от номера корпуса
+        String textureFile = (corpusNumber == 1) ? "teacher_1.png" : "teacher_2.png";
+        teacherSheet = new Texture(textureFile);
+
+        int frameWidth = teacherSheet.getWidth() / 2;
+        int frameHeight = teacherSheet.getHeight();
+        TextureRegion[][] split = TextureRegion.split(teacherSheet, frameWidth, frameHeight);
+        teacherAnimation = new Animation<>(0.6f, split[0][0], split[0][1]);
+        teacherAnimation.setPlayMode(Animation.PlayMode.LOOP);
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("font.ttf"));
         FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -66,17 +81,18 @@ public class AuditoriumScreen implements Screen {
 
         model.gameTime.update(delta);
         playerAnimator.update(delta);
+        teacherStateTime += delta;
 
         if (Gdx.input.isKeyPressed(Input.Keys.W)) playerY += speed * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.S)) playerY -= speed * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.A)) playerX -= speed * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.D)) playerX += speed * delta;
 
-        playerX = Math.max(0, Math.min(1280 - Player.WIDTH, playerX));
-        playerY = Math.max(0, Math.min(720 - Player.HEIGHT, playerY));
+        playerX = Math.max(0, Math.min(1280 - 96, playerX));
+        playerY = Math.max(0, Math.min(720 - 96, playerY));
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            if (Math.abs(playerX - teacherX) < 80f && Math.abs(playerY - teacherY) < 80f) {
+            if (Math.abs(playerX - teacherX) < 90f && Math.abs(playerY - teacherY) < 90f) {
                 handleTeacherDialogue();
             } else if (Math.abs(playerX - deskX) < 90f && Math.abs(playerY - deskY) < 90f) {
                 Resource r = model.player.getResource();
@@ -101,16 +117,16 @@ public class AuditoriumScreen implements Screen {
         mapRenderer.setView(game.camera);
         mapRenderer.render();
 
-        shapeRenderer.setProjectionMatrix(game.camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(0.2f, 0.6f, 1f, 1f);
-        shapeRenderer.rect(teacherX, teacherY, 40, 40);
-        shapeRenderer.end();
-
         game.batch.begin();
-        game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, Player.WIDTH, Player.HEIGHT);
 
-        font.draw(game.batch, teacherName, teacherX - 30, teacherY + 65);
+        // Отрисовка преподавателя
+        TextureRegion teacherFrame = teacherAnimation.getKeyFrame(teacherStateTime, true);
+        game.batch.draw(teacherFrame, teacherX, teacherY, 56, 72);
+
+        // Отрисовка увеличенного игрока
+        game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, 96, 96);
+
+        font.draw(game.batch, teacherName, teacherX - 30, teacherY + 85);
         font.draw(game.batch, "Корпус № " + corpusNumber + " | E - поговорить / учиться | ESC - выйти на улицу", 20, 40);
         game.batch.end();
     }
@@ -144,7 +160,7 @@ public class AuditoriumScreen implements Screen {
         if (map != null) map.dispose();
         if (mapRenderer != null) mapRenderer.dispose();
         if (playerAnimator != null) playerAnimator.dispose();
-        if (shapeRenderer != null) shapeRenderer.dispose();
+        if (teacherSheet != null) teacherSheet.dispose();
         if (font != null) font.dispose();
     }
 }
