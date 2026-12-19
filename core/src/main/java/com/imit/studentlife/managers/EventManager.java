@@ -4,47 +4,56 @@ import java.util.Random;
 
 public class EventManager {
     private Random random = new Random();
-    private int lastEventDay = 1; // Запоминаем, в какой день было последнее событие
+    private int lastEventDay = 1;
 
-    // Вызывается каждый кадр из GameModel
     public void update(GameModel model) {
-        // Проверяем, наступил ли новый день
-        if (model.gameTime.getDay() > lastEventDay) {
-            lastEventDay = model.gameTime.getDay();
+        int currentDay = model.gameTime.getDay();
 
-            // Раз в новый день начисляем стипендию (если сдана лаба)
-            if (model.isLabPassed) {
-                Resource r = model.player.getResource();
-                r.setMoney(r.getMoney() + 3000); // Стипендия 3000 руб.
-                System.out.println("=== НАЧИСЛЕНА СТИПЕНДИЯ: +3000 руб. ===");
+        if (currentDay > lastEventDay) {
+            lastEventDay = currentDay;
+            Resource r = model.player.getResource();
+
+            // 1. Стипендия начисляется только раз в 7 дней (на 7, 14, 21, 28 день)
+            if (currentDay % 7 == 0) {
+                if (model.isLabPassed) {
+                    r.setMoney(r.getMoney() + 2500f);
+                    model.pushNotification("Недельная стипендия: +2500 руб. (лаба сдана)!");
+                    return; // В день стипендии другие события не перекрывают уведомление
+                } else {
+                    model.pushNotification("Стипендия не начислена: не сдана лабораторная!");
+                    return;
+                }
             }
 
-            // С шансом 30% запускаем случайное событие
-            if (random.nextInt(100) < 30) {
+            // 2. В обычные дни с шансом 35% происходит случайное событие
+            if (random.nextInt(100) < 35) {
                 triggerRandomEvent(model);
             }
         }
     }
 
     private void triggerRandomEvent(GameModel model) {
-        int eventId = random.nextInt(3); // Выбираем событие от 0 до 2
+        int eventId = random.nextInt(4);
         Resource r = model.player.getResource();
 
         switch (eventId) {
-            case 0: // Плохое событие
-                System.out.println("=== СОБЫТИЕ: Сосед всю ночь играл в Доту! ===");
-                System.out.println("Сон -30");
-                r.setSleep(r.getSleep() - 30);
+            case 0: // Плохое: недосып
+                r.setSleep(r.getSleep() - 25f);
+                model.pushNotification("Событие: Сосед всю ночь играл в Доту! (Сон -25)");
                 break;
-            case 1: // Хорошее событие
-                System.out.println("=== СОБЫТИЕ: В столовой давали бесплатную пиццу! ===");
-                System.out.println("Сытость +40");
-                r.setHunger(r.getHunger() + 40);
+            case 1: // Хорошее: еда
+                r.setHunger(r.getHunger() + 35f);
+                r.setMood(r.getMood() + 10f);
+                model.pushNotification("Событие: В общаге угостили домашней едой! (Сытость +35)");
                 break;
-            case 2: // Нейтральное/Стресс
-                System.out.println("=== СОБЫТИЕ: Внезапная проверка посещаемости! ===");
-                System.out.println("Настроение -20");
-                r.setMood(r.getMood() - 20);
+            case 2: // Плохое: стресс
+                r.setMood(r.getMood() - 20f);
+                model.pushNotification("Событие: Внезапная проверка посещаемости! (Настроение -20)");
+                break;
+            case 3: // Хорошее: деньги
+                r.setMoney(r.getMoney() + 500f);
+                r.setMood(r.getMood() + 10f);
+                model.pushNotification("Событие: Родители перевели на обеды! (+500 руб.)");
                 break;
         }
     }

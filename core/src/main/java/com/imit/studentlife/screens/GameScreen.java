@@ -21,6 +21,7 @@ public class GameScreen implements Screen {
         this.model = new GameModel(loadedPlayer, loadedTime);
     }
 
+    // Конструктор при возврате из помещений
     public GameScreen(StudentLifeGame game, GameModel model) {
         this.game = game;
         this.model = model;
@@ -34,13 +35,14 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         handleInput();
+        // Если в handleInput() произошла смена экрана — прерываем текущий кадр
+        if (game.getScreen() != this) return;
 
         model.update(delta);
 
-        // Проверка экзамена
+        // Проверка наступления 30-го дня (экзамена)
         if (ExamManager.isExamDay(model.gameTime)) {
             boolean passed = ExamManager.takeExam(model.player);
-            dispose();
             game.setScreen(new EndGameScreen(game, passed));
             return;
         }
@@ -56,14 +58,16 @@ public class GameScreen implements Screen {
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.F5)) {
             SaveManager.saveGame(model.player, model.gameTime);
+            model.pushNotification("Игра сохранена!");
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) {
-            SaveManager.loadGame(model.player, model.gameTime);
+            if (SaveManager.loadGame(model.player, model.gameTime)) {
+                model.pushNotification("Сохранение загружено!");
+            }
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            // Логика взаимодействия
             NPC nearNpc = null;
             for (NPC npc : model.npcs) {
                 if (npc.isPlayerNear(model.player.getX(), model.player.getY())) {
@@ -76,7 +80,9 @@ public class GameScreen implements Screen {
                 handleDialogue(nearNpc);
             } else {
                 GameObject nearestObj = findNearestObject();
-                if (nearestObj != null) interact(nearestObj);
+                if (nearestObj != null) {
+                    interact(nearestObj);
+                }
             }
         }
     }
@@ -86,50 +92,35 @@ public class GameScreen implements Screen {
             Resource r = model.player.getResource();
             if (!model.isLabPassed) {
                 if (r.getKnowledge() >= 30) {
-                    System.out.println("Преподаватель: 'О, у тебя уже есть знания! Лаба зачтена.'");
                     model.isLabPassed = true;
                     r.setMoney(r.getMoney() + 500);
+                    model.pushNotification("Преподаватель: Лаба зачтена! (+500 руб.)");
                 } else {
-                    System.out.println("Преподаватель: 'Ты слишком глуп для сдачи. Иди поучись (нужно 30 знаний).'");
+                    model.pushNotification("Преподаватель: Иди поучись (нужно 30 знаний).");
                 }
             } else {
-                System.out.println("Преподаватель: 'Ты уже сдал лабу, свободен.'");
+                model.pushNotification("Преподаватель: Ты уже сдал лабу, свободен.");
             }
         } else {
-            System.out.println("Студент Вася: 'Привет! Советую поспать, а то вылетишь.'");
+            model.pushNotification("Студент Вася: Привет! Советую поспать, а то вылетишь.");
         }
     }
 
     private void interact(GameObject obj) {
-        Resource r = model.player.getResource();
-        switch(obj.getType()) {
+        switch (obj.getType()) {
             case GameObject.CORPUS_1:
                 game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 1, "Доцент Иванова Е.В."));
-                return;
+                break;
             case GameObject.CORPUS_2:
                 game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 2, "Профессор Петров А.С."));
-                return;
-            case GameObject.FOOD:
-                r.eat(30);
-                System.out.println("Поел. Сытость: " + r.getHunger());
                 break;
             case GameObject.BED:
                 game.setScreen(new DormCorridorScreen(game, model));
-                return;
-            case GameObject.LIBRARY:
-                r.study(10);
-                System.out.println("Поучился. Знания: " + r.getKnowledge());
                 break;
+            case GameObject.FOOD:
+            case GameObject.SHOP:
             case GameObject.DESK:
-                if (model.schedule.isClassTimeNow(model.gameTime)) {
-                    r.study(20);
-                    r.setSleep(r.getSleep() - 10);
-                    r.setMood(r.getMood() - 5);
-                    System.out.println("Отсидел пару! Знания: " + r.getKnowledge());
-                } else {
-                    System.out.println("Сейчас нет пар.");
-                }
-
+                game.setScreen(new BuildingScreen(game, model, obj.getType()));
                 break;
         }
     }
@@ -151,7 +142,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
-        renderer.dispose();
+        if (renderer != null) renderer.dispose();
     }
 
     @Override public void resize(int width, int height) {}

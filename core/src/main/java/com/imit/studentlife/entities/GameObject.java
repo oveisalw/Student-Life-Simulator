@@ -7,6 +7,7 @@ public class GameObject {
     public static final String DESK = "desk"; // Парта в корпусе
     public static final String CORPUS_1 = "corpus1";
     public static final String CORPUS_2 = "corpus2";
+    public static final String SHOP = "shop"; // магазин
     private float x, y;
     private float size = 32f;
     private String type;

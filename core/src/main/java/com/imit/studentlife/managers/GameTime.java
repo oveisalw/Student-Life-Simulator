@@ -27,6 +27,15 @@ public class GameTime {
         }
     }
 
+    public void addHours(float hours) {
+        timeInMinutes += hours * 60f;
+        while (timeInMinutes >= MINUTES_PER_DAY) {
+            timeInMinutes -= MINUTES_PER_DAY;
+            day++;
+            System.out.println("=== Наступил день " + day + " ===");
+        }
+    }
+
     public int getHour() {
         return (int) (timeInMinutes / 60); // вычисляем часы
     }

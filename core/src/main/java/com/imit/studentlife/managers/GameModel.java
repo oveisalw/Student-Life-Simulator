@@ -8,10 +8,15 @@ public class GameModel {
     public GameTime gameTime;
     public Array<GameObject> objects;
     public Array<NPC> npcs;
-    public Array<Rectangle> walls; // <-- Вот этот список мы добавляем сами
+    public Array<Rectangle> walls;
     public Schedule schedule;
     public boolean isLabPassed = false;
     public EventManager eventManager;
+
+    // Поля для уведомлений в HUD и состояния обморока
+    public String lastNotification = "";
+    public float notificationTimer = 0f;
+    public boolean justFainted = false;
 
     public GameModel() {
         player = new Player(640, 50);
@@ -19,34 +24,26 @@ public class GameModel {
         schedule = new Schedule();
         objects = new Array<>();
         npcs = new Array<>();
-        walls = new Array<>(); // <-- Инициализируем список стен
+        walls = new Array<>();
         eventManager = new EventManager();
 
-        // Кликабельные двери зданий
+        // Интерактивные двери зданий на улице
         objects.add(new GameObject(1030, 260, GameObject.FOOD));      // Столовая
         objects.add(new GameObject(230, 250, GameObject.BED));        // Общежитие
         objects.add(new GameObject(635, 485, GameObject.DESK));       // Главный корпус ОГУ
         objects.add(new GameObject(340, 515, GameObject.CORPUS_1));   // Вход в Корпус № 1
         objects.add(new GameObject(965, 515, GameObject.CORPUS_2));   // Вход в Корпус № 2
+        objects.add(new GameObject(630, 160, GameObject.SHOP));       // Магазин
 
+        // Стены зданий
+        walls.add(new Rectangle(960, 320, 190, 90));  // Столовая
+        walls.add(new Rectangle(150, 320, 155, 130)); // Общежитие
+        walls.add(new Rectangle(540, 560, 205, 80));  // Главный корпус ОГУ
+        walls.add(new Rectangle(870, 560, 200, 80));  // Корпус 2
+        walls.add(new Rectangle(275, 560, 130, 80));  // Корпус 1
+        walls.add(new Rectangle(545, 190, 175, 28));  // Магазин
 
-
-        //стены
-        //столовка
-        walls.add(new Rectangle(960, 320, 190, 90));
-        //общага
-        walls.add(new Rectangle(150, 320, 155, 130));
-        //ОГУ
-        walls.add(new Rectangle(540, 560, 205, 80));
-        //копрус 2
-        walls.add(new Rectangle(870, 560, 200, 80));
-        //корпус 1
-        walls.add(new Rectangle(275, 560, 130, 80));
-        //магазин
-        walls.add(new Rectangle(545, 190, 175, 28));
-
-
-        //npcs.add(new NPC(340, 495, "Преподаватель"));
+        // NPC на улице
         npcs.add(new NPC(325, 310, "Студент Вася"));
     }
 
@@ -57,7 +54,17 @@ public class GameModel {
         this.gameTime = loadedTime;
     }
 
+    // Отправка сообщения в HUD (висит 5 секунд)
+    public void pushNotification(String text) {
+        this.lastNotification = text;
+        this.notificationTimer = 5f;
+        System.out.println("[СОБЫТИЕ]: " + text);
+    }
+
+    // Обновление на улице (вызывается из GameScreen)
     public void update(float delta) {
+        this.justFainted = false;
+
         float oldX = player.getX();
         float oldY = player.getY();
 
@@ -66,32 +73,66 @@ public class GameModel {
         float newX = player.getX();
         float newY = player.getY();
 
-        // 1. Сначала проверяем движение ТОЛЬКО по оси X (влево-вправо)
+        // Проверка коллизий по оси X
         Rectangle rectX = new Rectangle(newX, oldY, Player.WIDTH, Player.HEIGHT);
         for (Rectangle wall : walls) {
             if (rectX.overlaps(wall)) {
-                newX = oldX; // Уперлись по X — отменяем только сдвиг по X
+                newX = oldX;
                 break;
             }
         }
 
-        // 2. Затем проверяем движение ТОЛЬКО по оси Y (вверх-вниз) с уже проверенным X
+        // Проверка коллизий по оси Y
         Rectangle rectY = new Rectangle(newX, newY, Player.WIDTH, Player.HEIGHT);
         for (Rectangle wall : walls) {
             if (rectY.overlaps(wall)) {
-                newY = oldY; // Уперлись по Y — отменяем только сдвиг по Y
+                newY = oldY;
                 break;
             }
         }
 
-        // Применяем итоговую позицию (персонаж будет скользить вдоль стены)
         player.setPosition(newX, newY);
-
-        gameTime.update(delta);
-        eventManager.update(this);
 
         for (NPC npc : npcs) {
             npc.update(delta, npc.getName().equals("Студент Вася"));
+        }
+
+        updateEnvironment(delta);
+    }
+
+    // Обновление внутри помещений (вызывается из BaseInteriorScreen)
+    public void updateInside(float delta) {
+        player.getResource().update(delta);
+        updateEnvironment(delta);
+    }
+
+    // Общая фоновая логика (время, случайные события, таймер текста, обморок)
+    private void updateEnvironment(float delta) {
+        gameTime.update(delta);
+        eventManager.update(this);
+
+        if (notificationTimer > 0) {
+            notificationTimer -= delta;
+            if (notificationTimer <= 0) {
+                lastNotification = "";
+            }
+        }
+
+        checkPlayerCondition();
+    }
+
+    // Проверка на критическое истощение
+    private void checkPlayerCondition() {
+        Resource r = player.getResource();
+        if (r.isStarving() || r.isExhausted()) {
+            String reason = r.isStarving() ? "голода" : "недосыпа";
+
+            r.recoverFromFaint();
+            gameTime.addHours(8f);
+            player.setPosition(230f, 250f);
+
+            this.justFainted = true;
+            pushNotification("Вы упали в обморок от " + reason + "! Прошло 8 часов, знания -10.");
         }
     }
 }

@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class GameRenderer {
@@ -13,7 +12,6 @@ public class GameRenderer {
     private PlayerAnimator playerAnimator;
     private ShapeRenderer shapeRenderer;
     private BitmapFont font;
-    private GameHUD hud;
 
     public GameRenderer(StudentLifeGame game) {
         this.game = game;
@@ -21,14 +19,6 @@ public class GameRenderer {
         playerAnimator = new PlayerAnimator();
         shapeRenderer = new ShapeRenderer();
 
-        // Загрузка шрифта
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("font.ttf"));
-        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        parameter.size = 24;
-        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789:!?., ";
-        font = generator.generateFont(parameter);
-        hud = new GameHUD(font);
-        generator.dispose();
     }
 
     public void render(GameModel model) {
@@ -73,24 +63,21 @@ public class GameRenderer {
 
         for (NPC npc : model.npcs) {
             if (!npc.getName().equals("Студент Вася")) continue;
-            font.draw(game.batch, npc.getName(), npc.getX(), npc.getY() + 40);
+            game.font.draw(game.batch, npc.getName(), npc.getX(), npc.getY() + 40);
         }
 
         // Расписание в левом нижнем углу
-        font.draw(game.batch, model.schedule.getCurrentClassName(model.gameTime), 20, 50);
+        game.font.draw(game.batch, model.schedule.getCurrentClassName(model.gameTime), 20, 50);
 
         game.batch.end();
 
         // 5. Отрисовка HUD (полоски и время) - поверх всего
-        hud.render(model, game.camera);
-        hud.renderText(game.batch, model);
+        game.hud.renderAll(game.batch, model, game.camera);
     }
 
     public void dispose() {
         backgroundTexture.dispose();
         playerAnimator.dispose();
         shapeRenderer.dispose();
-        font.dispose();
-        hud.dispose();
     }
 }

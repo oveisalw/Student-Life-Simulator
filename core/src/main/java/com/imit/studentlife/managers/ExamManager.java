@@ -16,7 +16,7 @@ public class ExamManager {
             return false;
         }
 
-        if (r.isStarving() || r.isExhausted() || r.getMood() < 20) {
+        if (r.isStarving() || r.isExhausted() || r.isDepressed()) {
             System.out.println("Провал: плохое состояние (голод, недосып или депрессия)");
             return false;
         }

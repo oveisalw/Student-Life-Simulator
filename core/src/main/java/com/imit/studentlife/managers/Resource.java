@@ -20,7 +20,7 @@ public class Resource {
         this.sleep = 100f;
         this.knowledge = 0f;
         this.mood = 100f;
-        this.money = 5000f;
+        this.money = 1200f;
     }
 
     public void update(float delta) {
@@ -33,6 +33,15 @@ public class Resource {
         return Math.max(MIN, Math.min(MAX, value));
     }
 
+    public boolean eat(float amount, float cost) {
+        if (money < cost) {
+            return false; // Денег нет — поесть нельзя
+        }
+        money -= cost;
+        hunger = clamp(hunger + amount);
+        mood = clamp(mood + 5f); // Вкусная еда немного поднимает настроение
+        return true;
+    }
     public void eat(float amount) {
         hunger = clamp(hunger + amount);
         money -= 150f;
@@ -40,9 +49,26 @@ public class Resource {
     public void rest(float hours) {
         sleep = clamp(sleep + hours * 10f);
     }
-    public void study(float amount) {
-        knowledge = clamp(knowledge + amount);
-        sleep = clamp(sleep - amount * 2f);
+    public void study(float baseAmount) {
+        // Настроение влияет на эффективность учебы
+        float multiplier = 1.0f;
+        if (mood >= 70f) {
+            multiplier = 1.25f; // На позитиве учится на 25% быстрее
+        } else if (mood < 30f) {
+            multiplier = 0.5f;  // В тильте усваивает только половину материала
+        }
+
+        float gainedKnowledge = baseAmount * multiplier;
+        knowledge = clamp(knowledge + gainedKnowledge);
+        sleep = clamp(sleep - baseAmount * 1.5f);
+        hunger = clamp(hunger - baseAmount * 0.8f); // Учеба тратит калории
+    }
+
+    public void recoverFromFaint() {
+        if (isStarving()) hunger = 40f;
+        if (isExhausted()) sleep = 50f;
+        mood = clamp(mood - 30f);       // Сильный стресс
+        knowledge = clamp(knowledge - 10f); // Вылетело из головы после обморока
     }
 
 
