@@ -15,7 +15,7 @@ public class EventManager {
 
             // 1. Стипендия начисляется только раз в 7 дней (на 7, 14, 21, 28 день)
             if (currentDay % 7 == 0) {
-                if (model.isLabPassed) {
+                if (model.isLabPassed && model.isLab2Passed) {
                     r.setMoney(r.getMoney() + 2500f);
                     model.pushNotification("Недельная стипендия: +2500 руб. (лаба сдана)!");
                     return; // В день стипендии другие события не перекрывают уведомление

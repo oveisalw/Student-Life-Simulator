@@ -17,10 +17,14 @@ public abstract class BaseInteriorScreen implements Screen {
     public final void render(float delta) {
         // 1. Обновляем время, потребности и события в одном месте
         model.updateInside(delta);
+        if (model.isExpelled) {
+            game.setScreen(new EndGameScreen(game, false));
+            return;
+        }
 
         // 2. Единая проверка на 30-й день экзамена внутри любого здания
         if (ExamManager.isExamDay(model.gameTime)) {
-            boolean passed = ExamManager.takeExam(model.player);
+            boolean passed = ExamManager.takeExam(model);
             game.setScreen(new EndGameScreen(game, passed));
             return;
         }

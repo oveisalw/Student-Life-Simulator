@@ -13,6 +13,13 @@ public class GameModel {
     public boolean isLabPassed = false;
     public EventManager eventManager;
 
+    public static final int MAX_MISSED_CLASSES = 15;
+    public static final int MAX_FAINTS = 4;
+    public int missedClasses = 0;
+    public int faintCount = 0;
+    public boolean isLab2Passed = false; // Вторая лабораторная (во 2-м корпусе)
+    public boolean isExpelled = false;   // Флаг досрочного отчисления
+
     // Поля для уведомлений в HUD и состояния обморока
     public String lastNotification = "";
     public float notificationTimer = 0f;
@@ -110,6 +117,7 @@ public class GameModel {
     private void updateEnvironment(float delta) {
         gameTime.update(delta);
         eventManager.update(this);
+        schedule.update(this);
 
         if (notificationTimer > 0) {
             notificationTimer -= delta;
@@ -126,6 +134,12 @@ public class GameModel {
         Resource r = player.getResource();
         if (r.isStarving() || r.isExhausted()) {
             String reason = r.isStarving() ? "голода" : "недосыпа";
+            faintCount++;
+
+            if (faintCount >= MAX_FAINTS) {
+                isExpelled = true;
+                return;
+            }
 
             r.recoverFromFaint();
             gameTime.addHours(8f);
@@ -133,6 +147,10 @@ public class GameModel {
 
             this.justFainted = true;
             pushNotification("Вы упали в обморок от " + reason + "! Прошло 8 часов, знания -10.");
+        }
+
+        if (missedClasses >= MAX_MISSED_CLASSES) {
+            isExpelled = true;
         }
     }
 }

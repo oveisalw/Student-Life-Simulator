@@ -81,6 +81,7 @@ public class AuditoriumScreen extends BaseInteriorScreen {
             } else if (Math.abs(playerX - deskX) < 90f && Math.abs(playerY - deskY) < 90f) {
                 Resource r = model.player.getResource();
                 if (model.schedule.isClassTimeNow(model.gameTime)) {
+                    model.schedule.markCurrentClassAttended(model.gameTime);
                     r.study(20);
                     r.setMood(r.getMood() - 5);
                     model.gameTime.addHours(1.5f);
@@ -121,7 +122,17 @@ public class AuditoriumScreen extends BaseInteriorScreen {
                 model.pushNotification(teacherName + ": Ты уже сдал лабораторную, готовься к экзамену.");
             }
         } else {
-            model.pushNotification(teacherName + ": Садись за свободную парту и повторяй конспекты!");
+            if (!model.isLab2Passed) {
+                if (r.getKnowledge() >= 55) {
+                    model.isLab2Passed = true;
+                    r.setMoney(r.getMoney() + 700);
+                    model.pushNotification(teacherName + ": Лаба №2 зачтена! (+700 руб.)");
+                } else {
+                    model.pushNotification(teacherName + ": Нужно минимум 55 знаний для лабы №2.");
+                }
+            } else {
+                model.pushNotification(teacherName + ": Все лабы сданы, готовься к сессии!");
+            }
         }
     }
 

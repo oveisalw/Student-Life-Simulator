@@ -39,10 +39,14 @@ public class GameScreen implements Screen {
         if (game.getScreen() != this) return;
 
         model.update(delta);
+        if (model.isExpelled) {
+            game.setScreen(new EndGameScreen(game, false));
+            return;
+        }
 
         // Проверка наступления 30-го дня (экзамена)
         if (ExamManager.isExamDay(model.gameTime)) {
-            boolean passed = ExamManager.takeExam(model.player);
+            boolean passed = ExamManager.takeExam(model);
             game.setScreen(new EndGameScreen(game, passed));
             return;
         }

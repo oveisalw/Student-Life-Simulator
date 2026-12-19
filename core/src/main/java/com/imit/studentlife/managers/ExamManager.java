@@ -8,20 +8,15 @@ public class ExamManager {
         return time.getDay() >= EXAM_DAY;
     }
 
-    public static boolean takeExam(Player player) {
-        Resource r = player.getResource();
-
-        if (r.getKnowledge() < PASS_KNOWLEDGE) {
-            System.out.println("Провал: мало знаний (" + r.getKnowledge() + " из " + PASS_KNOWLEDGE + ")");
+    public static boolean takeExam(GameModel model) {
+        Resource r = model.player.getResource();
+        if (!model.isLabPassed || !model.isLab2Passed) {
+            System.out.println("Провал: нет допуска к экзамену (не сданы обе лабораторные)");
             return false;
         }
-
-        if (r.isStarving() || r.isExhausted() || r.isDepressed()) {
-            System.out.println("Провал: плохое состояние (голод, недосып или депрессия)");
+        if (r.getKnowledge() < PASS_KNOWLEDGE || r.isStarving() || r.isExhausted() || r.isDepressed()) {
             return false;
         }
-
-        System.out.println("Экзамен сдан!");
         return true;
     }
 }

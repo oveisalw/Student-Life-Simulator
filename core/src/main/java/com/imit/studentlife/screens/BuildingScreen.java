@@ -96,6 +96,7 @@ public class BuildingScreen extends BaseInteriorScreen {
 
             case GameObject.DESK:
                 if (model.schedule.isClassTimeNow(model.gameTime)) {
+                    model.schedule.markCurrentClassAttended(model.gameTime);
                     r.study(20f);
                     model.gameTime.addHours(1.5f);
                     model.pushNotification("Вы отсидели пару в Главном корпусе! Знания выросли.");
