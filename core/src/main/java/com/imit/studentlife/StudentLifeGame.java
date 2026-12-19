@@ -32,7 +32,7 @@ public class StudentLifeGame extends Game {
         parameter.color = Color.WHITE;
         parameter.borderWidth = 2f;          // Толщина обводки (2 пикселя)
         parameter.borderColor = Color.BLACK; // Цвет обводки (черный)
-        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:!?.,-()+= №";
+        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:!?.,-()+= №/";
         font = generator.generateFont(parameter);
         generator.dispose();
 

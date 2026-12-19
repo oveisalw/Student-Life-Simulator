@@ -76,8 +76,9 @@ public class GameHUD {
         font.draw(batch, "День: " + model.gameTime.getDay(), 1050, 700);
         font.draw(batch, "Время: " + String.format("%02d:%02d", model.gameTime.getHour(), model.gameTime.getMinute()), 1050, 670);
         font.draw(batch, "Деньги: " + (int)r.getMoney() + " руб.", 1050, 640);
-        
-        font.draw(batch, "Пропуски: " + model.missedClasses + "/" + GameModel.MAX_MISSED_CLASSES, 1050, 610);
+
+        font.draw(batch, "Пропуски: " + model.missedClasses + " / " + GameModel.MAX_MISSED_CLASSES, 1050, 610);
+
 
 
         // Отрисовка всплывающих уведомлений из модели (по центру сверху)
