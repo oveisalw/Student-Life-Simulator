@@ -1,4 +1,4 @@
-package com.imit.studentlife;
+package com.imit.studentlife.managers;
 
 public class ExamManager {
     private static final int EXAM_DAY = 30;
@@ -14,9 +14,6 @@ public class ExamManager {
             System.out.println("Провал: нет допуска к экзамену (не сданы обе лабораторные)");
             return false;
         }
-        if (r.getKnowledge() < PASS_KNOWLEDGE || r.isStarving() || r.isExhausted() || r.isDepressed()) {
-            return false;
-        }
-        return true;
+        return !(r.getKnowledge() < PASS_KNOWLEDGE || r.isStarving() || r.isExhausted() || r.isDepressed());
     }
 }

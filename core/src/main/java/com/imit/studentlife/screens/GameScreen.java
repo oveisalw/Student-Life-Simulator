@@ -1,27 +1,34 @@
-package com.imit.studentlife;
+package com.imit.studentlife.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.GameObject;
+import com.imit.studentlife.entities.NPC;
+import com.imit.studentlife.entities.Player;
+import com.imit.studentlife.graphics.GameRenderer;
+import com.imit.studentlife.managers.ExamManager;
+import com.imit.studentlife.managers.GameModel;
+import com.imit.studentlife.managers.GameTime;
+import com.imit.studentlife.managers.Resource;
+import com.imit.studentlife.managers.SaveManager;
 
 public class GameScreen implements Screen {
     private final StudentLifeGame game;
     private GameModel model;
     private GameRenderer renderer;
 
-    // Конструктор для новой игры
     public GameScreen(StudentLifeGame game) {
         this.game = game;
         this.model = new GameModel();
     }
 
-    // Конструктор для загрузки
     public GameScreen(StudentLifeGame game, Player loadedPlayer, GameTime loadedTime) {
         this.game = game;
         this.model = new GameModel(loadedPlayer, loadedTime);
     }
 
-    // Конструктор при возврате из помещений
     public GameScreen(StudentLifeGame game, GameModel model) {
         this.game = game;
         this.model = model;
@@ -35,7 +42,6 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         handleInput();
-        // Если в handleInput() произошла смена экрана — прерываем текущий кадр
         if (game.getScreen() != this) return;
 
         model.update(delta);
@@ -44,7 +50,6 @@ public class GameScreen implements Screen {
             return;
         }
 
-        // Проверка наступления 30-го дня (экзамена)
         if (ExamManager.isExamDay(model.gameTime)) {
             boolean passed = ExamManager.takeExam(model);
             game.setScreen(new EndGameScreen(game, passed));

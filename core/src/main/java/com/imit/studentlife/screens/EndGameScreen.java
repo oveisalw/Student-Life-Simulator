@@ -1,13 +1,14 @@
-package com.imit.studentlife;
+package com.imit.studentlife.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
+import com.imit.studentlife.StudentLifeGame;
 
 public class EndGameScreen implements Screen {
     private final StudentLifeGame game;
-    private boolean isWin;
+    private final boolean isWin;
 
     public EndGameScreen(StudentLifeGame game, boolean isWin) {
         this.game = game;
@@ -16,7 +17,6 @@ public class EndGameScreen implements Screen {
 
     @Override
     public void show() {
-        // Увеличиваем общий шрифт в 2 раза (с 24 до 48), так как это финальный экран
         game.font.getData().setScale(2f);
     }
 
@@ -48,7 +48,6 @@ public class EndGameScreen implements Screen {
 
     @Override
     public void hide() {
-        // Обязательно возвращаем стандартный размер и белый цвет шрифта при уходе с экрана
         game.font.getData().setScale(1f);
         game.font.setColor(1, 1, 1, 1);
     }

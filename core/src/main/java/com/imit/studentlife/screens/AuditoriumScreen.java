@@ -1,15 +1,21 @@
-package com.imit.studentlife;
+package com.imit.studentlife.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.PlayerAnimator;
+import com.imit.studentlife.managers.GameModel;
+import com.imit.studentlife.managers.Resource;
 
 public class AuditoriumScreen extends BaseInteriorScreen {
     private String tmxFileName;
@@ -19,7 +25,8 @@ public class AuditoriumScreen extends BaseInteriorScreen {
     private TiledMap map;
     private OrthogonalTiledMapRenderer mapRenderer;
     private PlayerAnimator playerAnimator;
-    private BitmapFont font;
+    private ShapeRenderer debugRenderer;
+    private boolean showDebugColliders = false;
 
     private Texture teacherSheet;
     private Animation<TextureRegion> teacherAnimation;
@@ -27,6 +34,7 @@ public class AuditoriumScreen extends BaseInteriorScreen {
 
     private float playerX = 600f;
     private float playerY = 100f;
+    private float playerSize = 128f;
     private float speed = 200f;
 
     private float teacherX = 135f;
@@ -46,8 +54,8 @@ public class AuditoriumScreen extends BaseInteriorScreen {
     public void show() {
         map = new TmxMapLoader().load(tmxFileName);
         mapRenderer = new OrthogonalTiledMapRenderer(map, 2f);
-
         playerAnimator = new PlayerAnimator();
+        debugRenderer = new ShapeRenderer();
 
         String textureFile = (corpusNumber == 1) ? "teacher_1.png" : "teacher_2.png";
         teacherSheet = new Texture(textureFile);
@@ -57,6 +65,31 @@ public class AuditoriumScreen extends BaseInteriorScreen {
         TextureRegion[][] split = TextureRegion.split(teacherSheet, frameWidth, frameHeight);
         teacherAnimation = new Animation<>(0.6f, split[0][0], split[0][1]);
         teacherAnimation.setPlayMode(Animation.PlayMode.LOOP);
+
+        setupColliders();
+    }
+
+    private void setupColliders() {
+        colliders.clear();
+
+        // Верхняя стена (опущена ровно до линии стыка стены и пола)
+        colliders.add(new Rectangle(0, 518, 1280, 202));
+
+        // Стол преподавателя со стулом слева и сам преподаватель
+        colliders.add(new Rectangle(35, 400, 100, 133));
+        colliders.add(new Rectangle(140, 450, 48, 72));
+
+        // 12 студенческих парт (4 столбца x 3 ряда)
+        float[] colX = {167f, 422f, 682f, 907f};
+        float[] rowY = {295f, 165f, 40f};
+        float deskW = 82f;
+        float deskH = 74f;
+
+        for (float x : colX) {
+            for (float y : rowY) {
+                colliders.add(new Rectangle(x, y, deskW, deskH));
+            }
+        }
     }
 
     @Override
@@ -64,32 +97,40 @@ public class AuditoriumScreen extends BaseInteriorScreen {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
+            showDebugColliders = !showDebugColliders;
+        }
+
         playerAnimator.update(delta);
         teacherStateTime += delta;
 
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) playerY += speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) playerY -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) playerX -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) playerX += speed * delta;
+        float dx = 0f;
+        float dy = 0f;
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * delta;
 
-        playerX = Math.max(0, Math.min(1280 - 96, playerX));
-        playerY = Math.max(0, Math.min(720 - 96, playerY));
+        float[] pos = {playerX, playerY};
+        movePlayerWithCollisions(dx, dy, playerSize, playerSize, pos);
+        playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
+        playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            if (Math.abs(playerX - teacherX) < 90f && Math.abs(playerY - teacherY) < 90f) {
+            if (Math.abs(playerX - teacherX) < 110f && Math.abs(playerY - teacherY) < 110f) {
                 handleTeacherDialogue();
-            } else if (Math.abs(playerX - deskX) < 90f && Math.abs(playerY - deskY) < 90f) {
+            } else if (Math.abs(playerX - deskX) < 110f && Math.abs(playerY - deskY) < 110f) {
                 Resource r = model.player.getResource();
                 if (model.schedule.isClassTimeNow(model.gameTime)) {
                     model.schedule.markCurrentClassAttended(model.gameTime);
                     r.study(20);
                     r.setMood(r.getMood() - 5);
                     model.gameTime.addHours(1.5f);
-                    model.pushNotification("Отсидел пару в корпусе №" + corpusNumber + "! Знания: " + (int)r.getKnowledge());
+                    model.pushNotification("Отсидел пару в корпусе №" + corpusNumber + "! Знания: " + (int) r.getKnowledge());
                 } else {
                     r.study(10);
                     model.gameTime.addHours(1f);
-                    model.pushNotification("Позанимался в аудитории! Знания: " + (int)r.getKnowledge());
+                    model.pushNotification("Позанимался в аудитории! Знания: " + (int) r.getKnowledge());
                 }
             }
         }
@@ -100,11 +141,27 @@ public class AuditoriumScreen extends BaseInteriorScreen {
         game.batch.begin();
         TextureRegion teacherFrame = teacherAnimation.getKeyFrame(teacherStateTime, true);
         game.batch.draw(teacherFrame, teacherX, teacherY, 56, 72);
-        game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, 96, 96);
+        game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, playerSize, playerSize);
 
         game.font.draw(game.batch, teacherName, teacherX - 30, teacherY + 85);
         game.font.draw(game.batch, "Корпус № " + corpusNumber + " | E - поговорить / учиться | ESC - выйти на улицу", 20, 40);
         game.batch.end();
+
+        if (showDebugColliders) {
+            debugRenderer.setProjectionMatrix(game.camera.combined);
+            debugRenderer.begin(ShapeRenderer.ShapeType.Line);
+
+            debugRenderer.setColor(Color.RED);
+            for (Rectangle rect : colliders) {
+                debugRenderer.rect(rect.x, rect.y, rect.width, rect.height);
+            }
+
+            debugRenderer.setColor(Color.GREEN);
+            Rectangle footRect = getPlayerFootRect(playerX, playerY, playerSize, playerSize);
+            debugRenderer.rect(footRect.x, footRect.y, footRect.width, footRect.height);
+
+            debugRenderer.end();
+        }
     }
 
     private void handleTeacherDialogue() {
@@ -142,5 +199,6 @@ public class AuditoriumScreen extends BaseInteriorScreen {
         if (mapRenderer != null) mapRenderer.dispose();
         if (playerAnimator != null) playerAnimator.dispose();
         if (teacherSheet != null) teacherSheet.dispose();
+        if (debugRenderer != null) debugRenderer.dispose();
     }
 }

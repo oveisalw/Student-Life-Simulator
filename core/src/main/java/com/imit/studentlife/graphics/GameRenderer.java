@@ -1,31 +1,32 @@
-package com.imit.studentlife;
+package com.imit.studentlife.graphics;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.NPC;
+import com.imit.studentlife.entities.Player;
+import com.imit.studentlife.entities.PlayerAnimator;
+import com.imit.studentlife.managers.GameModel;
 
 public class GameRenderer {
     private StudentLifeGame game;
     private Texture backgroundTexture;
     private PlayerAnimator playerAnimator;
     private ShapeRenderer shapeRenderer;
-    private BitmapFont font;
 
     public GameRenderer(StudentLifeGame game) {
         this.game = game;
         backgroundTexture = new Texture("game_bg.png");
         playerAnimator = new PlayerAnimator();
         shapeRenderer = new ShapeRenderer();
-
     }
 
     public void render(GameModel model) {
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // 1. Отрисовка фона и игрока
         playerAnimator.update(Gdx.graphics.getDeltaTime());
 
         game.batch.begin();
@@ -33,8 +34,6 @@ public class GameRenderer {
         game.batch.draw(playerAnimator.getCurrentFrame(), model.player.getX(), model.player.getY(), Player.WIDTH, Player.HEIGHT);
         game.batch.end();
 
-
-        // 2. Отрисовка квадрата только для Студента Васи
         shapeRenderer.setProjectionMatrix(game.camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
 
@@ -46,7 +45,6 @@ public class GameRenderer {
 
         shapeRenderer.end();
 
-        // 3. Ночь (затемнение поверх всего)
         int hour = model.gameTime.getHour();
         if (hour >= 20 || hour < 6) {
             Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -58,7 +56,6 @@ public class GameRenderer {
             Gdx.gl.glDisable(GL20.GL_BLEND);
         }
 
-        // 4. Отрисовка текста (имя только для Васи и расписание)
         game.batch.begin();
 
         for (NPC npc : model.npcs) {
@@ -66,12 +63,10 @@ public class GameRenderer {
             game.font.draw(game.batch, npc.getName(), npc.getX(), npc.getY() + 40);
         }
 
-        // Расписание в левом нижнем углу
         game.font.draw(game.batch, model.schedule.getCurrentClassName(model.gameTime), 20, 50);
 
         game.batch.end();
 
-        // 5. Отрисовка HUD (полоски и время) - поверх всего
         game.hud.renderAll(game.batch, model, game.camera);
     }
 

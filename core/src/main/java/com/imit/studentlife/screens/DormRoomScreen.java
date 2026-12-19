@@ -1,18 +1,20 @@
-package com.imit.studentlife;
+package com.imit.studentlife.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.Player;
+import com.imit.studentlife.entities.PlayerAnimator;
+import com.imit.studentlife.managers.GameModel;
 
 public class DormRoomScreen extends BaseInteriorScreen {
     private TiledMap map;
     private OrthogonalTiledMapRenderer mapRenderer;
     private PlayerAnimator playerAnimator;
-    private BitmapFont font;
 
     private float playerX = 340f;
     private float playerY = 90f;
@@ -29,7 +31,6 @@ public class DormRoomScreen extends BaseInteriorScreen {
     public void show() {
         map = new TmxMapLoader().load("room_bg.tmx");
         mapRenderer = new OrthogonalTiledMapRenderer(map, 2f);
-
         playerAnimator = new PlayerAnimator();
     }
 
@@ -61,7 +62,6 @@ public class DormRoomScreen extends BaseInteriorScreen {
 
         game.batch.begin();
         game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, Player.WIDTH, Player.HEIGHT);
-
         game.font.draw(game.batch, "E - поспать (рядом с кроватью)", 20, 50);
         game.font.draw(game.batch, "ESC - выйти в коридор", 20, 20);
         game.batch.end();

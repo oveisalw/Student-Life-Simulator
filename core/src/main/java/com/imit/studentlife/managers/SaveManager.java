@@ -1,9 +1,9 @@
-package com.imit.studentlife;
+package com.imit.studentlife.managers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
-import com.badlogic.gdx.utils.JsonValue;
+import com.imit.studentlife.entities.Player;
 
 public class SaveManager {
     private static final String SAVE_FILE = "save.json";
@@ -46,10 +46,8 @@ public class SaveManager {
             Json json = new Json();
             SaveData data = json.fromJson(SaveData.class, file.readString());
 
-            // восстанавливаем позицию
             player.setPosition(data.x, data.y);
 
-            // восстанавливаем ресурсы
             Resource r = player.getResource();
             r.setHunger(data.hunger);
             r.setSleep(data.sleep);
@@ -57,7 +55,6 @@ public class SaveManager {
             r.setMood(data.mood);
             r.setMoney(data.money);
 
-            // восстанавливаем время
             gameTime.setTimeInMinutes(data.timeInMinutes);
             gameTime.setDay(data.day);
 

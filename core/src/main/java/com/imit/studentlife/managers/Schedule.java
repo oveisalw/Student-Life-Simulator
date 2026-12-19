@@ -1,4 +1,4 @@
-package com.imit.studentlife;
+package com.imit.studentlife.managers;
 
 public class Schedule {
     private int lastCheckedDay = 1;
@@ -10,11 +10,9 @@ public class Schedule {
     private boolean class2Checked = false;
     private boolean class3Checked = false;
 
-    // Вызывается каждый кадр из GameModel
     public void update(GameModel model) {
         GameTime time = model.gameTime;
 
-        // С наступлением нового дня сбрасываем отметки за вчерашние пары
         if (time.getDay() > lastCheckedDay) {
             lastCheckedDay = time.getDay();
             class1Attended = class2Attended = class3Attended = false;
@@ -23,26 +21,22 @@ public class Schedule {
 
         int totalMinutes = time.getHour() * 60 + time.getMinute();
 
-        // Проверка 1-й пары (закончилась в 10:30 = 630 мин)
         if (totalMinutes > 10 * 60 + 30 && !class1Checked) {
             class1Checked = true;
             if (!class1Attended) registerAbsence(model, "Математику");
         }
 
-        // Проверка 2-й пары (закончилась в 12:30 = 750 мин)
         if (totalMinutes > 12 * 60 + 30 && !class2Checked) {
             class2Checked = true;
             if (!class2Attended) registerAbsence(model, "Программирование");
         }
 
-        // Проверка 3-й пары (закончилась в 14:30 = 870 мин)
         if (totalMinutes > 14 * 60 + 30 && !class3Checked) {
             class3Checked = true;
             if (!class3Attended) registerAbsence(model, "Физику");
         }
     }
 
-    // Вызываем этот метод, когда игрок отсидел пару в корпусе
     public void markCurrentClassAttended(GameTime time) {
         int totalMinutes = time.getHour() * 60 + time.getMinute();
         if (totalMinutes >= 9 * 60 && totalMinutes <= 10 * 60 + 30) class1Attended = true;
