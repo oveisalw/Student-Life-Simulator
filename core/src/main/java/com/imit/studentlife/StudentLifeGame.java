@@ -25,7 +25,7 @@ public class StudentLifeGame extends Game {
         backgroundMusic.setLooping(true);
         backgroundMusic.setVolume(0.5f);
 
-        this.setScreen(new LoadingScreen(this));
+        this.setScreen(new com.imit.studentlife.LoadingScreen(this));
     }
 
     @Override

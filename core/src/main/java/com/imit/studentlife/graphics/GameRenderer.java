@@ -10,7 +10,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 public class GameRenderer {
     private StudentLifeGame game;
     private Texture backgroundTexture;
-    private Texture playerTexture;
+    private PlayerAnimator playerAnimator;
     private ShapeRenderer shapeRenderer;
     private BitmapFont font;
     private GameHUD hud;
@@ -18,7 +18,7 @@ public class GameRenderer {
     public GameRenderer(StudentLifeGame game) {
         this.game = game;
         backgroundTexture = new Texture("game_bg.png");
-        playerTexture = new Texture("char_stasy.png");
+        playerAnimator = new PlayerAnimator();
         shapeRenderer = new ShapeRenderer();
 
         // Загрузка шрифта
@@ -36,10 +36,13 @@ public class GameRenderer {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         // 1. Отрисовка фона и игрока
+        playerAnimator.update(Gdx.graphics.getDeltaTime());
+
         game.batch.begin();
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
-        game.batch.draw(playerTexture, model.player.getX(), model.player.getY(), Player.WIDTH, Player.HEIGHT);
+        game.batch.draw(playerAnimator.getCurrentFrame(), model.player.getX(), model.player.getY(), Player.WIDTH, Player.HEIGHT);
         game.batch.end();
+
 
         // 2. Отрисовка квадрата только для Студента Васи
         shapeRenderer.setProjectionMatrix(game.camera.combined);
@@ -85,7 +88,7 @@ public class GameRenderer {
 
     public void dispose() {
         backgroundTexture.dispose();
-        playerTexture.dispose();
+        playerAnimator.dispose();
         shapeRenderer.dispose();
         font.dispose();
         hud.dispose();

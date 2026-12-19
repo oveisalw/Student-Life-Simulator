@@ -13,17 +13,14 @@ public class DormCorridorScreen implements Screen {
     private GameModel model;
 
     private Texture backgroundTexture;
-    private Texture playerTexture;
+    private Texture playerTexture; // 👈 Добавили текстуру игрока
     private BitmapFont font;
 
-    // Позиция двери в комнату (для проверки, подошел ли игрок)
     private float doorX = 600f;
     private float doorY = 300f;
 
-    // Позиция игрока в коридоре (слева, чуть ниже середины экрана)
-    private float playerX = 120f;
-    private float playerY = 250f;
-    private float speed = 200f;
+    private float playerX = 300f;
+    private float playerY = 300f;
 
     public DormCorridorScreen(StudentLifeGame game, GameModel model) {
         this.game = game;
@@ -32,8 +29,8 @@ public class DormCorridorScreen implements Screen {
 
     @Override
     public void show() {
-        backgroundTexture = new Texture("corridor_bg.png");
-        playerTexture = new Texture("char_stasy.png");
+        backgroundTexture = new Texture("corridor_bg.jpg");
+        playerTexture = new Texture("char_stasy.png"); // 👈 Загружаем спрайт игрока
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("font.ttf"));
         FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -48,17 +45,13 @@ public class DormCorridorScreen implements Screen {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // 1. Движение игрока (WASD)
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) playerY += speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) playerY -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) playerX -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) playerX += speed * delta;
+        // Управление игроком
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) playerY += 200f * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) playerY -= 200f * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) playerX -= 200f * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) playerX += 200f * delta;
 
-        // Ограничение по экрану
-        playerX = Math.max(0, Math.min(1280 - Player.WIDTH, playerX));
-        playerY = Math.max(0, Math.min(720 - Player.HEIGHT, playerY));
-
-        // 2. Вход в комнату по E (если рядом с дверью)
+        // Вход в комнату
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             if (Math.abs(playerX - doorX) < 60f && Math.abs(playerY - doorY) < 60f) {
                 game.setScreen(new DormRoomScreen(game, model));
@@ -67,21 +60,22 @@ public class DormCorridorScreen implements Screen {
             }
         }
 
-        // 3. Выход обратно в игру по ESC
+        // Выход в игру
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new GameScreen(game, model));
             dispose();
             return;
         }
 
-        // 4. Отрисовка
         game.batch.begin();
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
 
-        // Рисуем персонажа (без надписи про дверь)
+        // Дверь (текст)
+        font.draw(game.batch, "Дверь в комнату", doorX - 100, doorY + 100);
+
+        // 👇 Рисуем персонажа вместо текста
         game.batch.draw(playerTexture, playerX, playerY, Player.WIDTH, Player.HEIGHT);
 
-        // Подсказка
         font.draw(game.batch, "ESC - выйти в игру", 20, 50);
 
         game.batch.end();
@@ -95,7 +89,7 @@ public class DormCorridorScreen implements Screen {
     @Override
     public void dispose() {
         if (backgroundTexture != null) backgroundTexture.dispose();
-        if (playerTexture != null) playerTexture.dispose();
+        if (playerTexture != null) playerTexture.dispose(); // 👈 Освобождаем память
         if (font != null) font.dispose();
     }
 }

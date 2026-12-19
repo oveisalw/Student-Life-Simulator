@@ -4,27 +4,27 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 
 public class DormRoomScreen implements Screen {
     private final StudentLifeGame game;
     private GameModel model;
 
-    private Texture backgroundTexture;
-    private Texture playerTexture;
+    private TiledMap map;
+    private OrthogonalTiledMapRenderer mapRenderer;
+    private PlayerAnimator playerAnimator;
     private BitmapFont font;
 
-    // Позиция игрока в комнате
-    private float playerX = 600f;
-    private float playerY = 200f;
+    private float playerX = 340f;
+    private float playerY = 90f;
     private float speed = 200f;
 
-    // Позиция кровати в комнате
-    private float bedX = 900f;
-    private float bedY = 200f;
-    private final float BED_SIZE = 100f; // размер кровати (для проверки близости)
+    private float bedX = 760f;
+    private float bedY = 130f;
 
     public DormRoomScreen(StudentLifeGame game, GameModel model) {
         this.game = game;
@@ -33,13 +33,15 @@ public class DormRoomScreen implements Screen {
 
     @Override
     public void show() {
-        backgroundTexture = new Texture("room_bg.jpg");
-        playerTexture = new Texture("char_stasy.png");
+        map = new TmxMapLoader().load("room_bg.tmx");
+        mapRenderer = new OrthogonalTiledMapRenderer(map, 2f);
+
+        playerAnimator = new PlayerAnimator();
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("font.ttf"));
         FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
         parameter.size = 32;
-        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789:!?., ESCesc";
+        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789:!?.,- ESCesc";
         font = generator.generateFont(parameter);
         generator.dispose();
     }
@@ -49,48 +51,37 @@ public class DormRoomScreen implements Screen {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // 1. Движение игрока (WASD)
+        playerAnimator.update(delta);
+
         if (Gdx.input.isKeyPressed(Input.Keys.W)) playerY += speed * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.S)) playerY -= speed * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.A)) playerX -= speed * delta;
         if (Gdx.input.isKeyPressed(Input.Keys.D)) playerX += speed * delta;
 
-        // Ограничение по экрану (чтобы не ушел за края)
         playerX = Math.max(0, Math.min(1280 - Player.WIDTH, playerX));
         playerY = Math.max(0, Math.min(720 - Player.HEIGHT, playerY));
 
-        // 2. Взаимодействие с кроватью
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            // Проверяем расстояние до кровати
             if (Math.abs(playerX - bedX) < 80f && Math.abs(playerY - bedY) < 80f) {
-                // Восстанавливаем сон
                 model.player.getResource().rest(8);
                 System.out.println("Поспал. Сон: " + model.player.getResource().getSleep());
-                // ❌ Убрали переход в коридор, остаёмся в комнате
             }
         }
 
-        // Выход обратно в коридор по ESC
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new DormCorridorScreen(game, model));
             dispose();
             return;
         }
 
-        // 3. Отрисовка
+        mapRenderer.setView(game.camera);
+        mapRenderer.render();
+
         game.batch.begin();
-        game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
+        game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, Player.WIDTH, Player.HEIGHT);
 
-        // Рисуем кровать (пока просто текст, потом друг заменит на спрайт)
-        font.draw(game.batch, "Кровать", bedX, bedY + 40);
-
-        // Рисуем персонажа
-        game.batch.draw(playerTexture, playerX, playerY, Player.WIDTH, Player.HEIGHT);
-
-        // Подсказка
         font.draw(game.batch, "E - поспать (рядом с кроватью)", 20, 50);
         font.draw(game.batch, "ESC - выйти в коридор", 20, 20);
-
         game.batch.end();
     }
 
@@ -101,8 +92,9 @@ public class DormRoomScreen implements Screen {
 
     @Override
     public void dispose() {
-        if (backgroundTexture != null) backgroundTexture.dispose();
-        if (playerTexture != null) playerTexture.dispose();
+        if (map != null) map.dispose();
+        if (mapRenderer != null) mapRenderer.dispose();
+        if (playerAnimator != null) playerAnimator.dispose();
         if (font != null) font.dispose();
     }
 }
