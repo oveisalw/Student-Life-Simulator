@@ -34,16 +34,6 @@ public class Resource {
         return Math.max(MIN, Math.min(MAX, value));
     }
 
-    public boolean eat(float amount, float cost) {
-        if (money < cost) {
-            return false;
-        }
-        money -= cost;
-        hunger = clamp(hunger + amount);
-        mood = clamp(mood + 5f);
-        return true;
-    }
-
     public void study(float baseAmount) {
         float multiplier = 1.0f;
         if (mood >= 70f) {
