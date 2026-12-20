@@ -75,7 +75,7 @@ public class MenuScreen implements Screen {
 
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             if (rectNewGame.contains(touchPoint.x, touchPoint.y)) {
-                game.setScreen(new NewGameScreen(game));
+                game.setScreen(new CharacterSelectionScreen(game));
                 dispose();
                 return;
             } else if (rectLoadGame.contains(touchPoint.x, touchPoint.y)) {

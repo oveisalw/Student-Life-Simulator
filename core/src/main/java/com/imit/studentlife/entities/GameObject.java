@@ -3,7 +3,6 @@ package com.imit.studentlife.entities;
 public class GameObject {
     public static final String FOOD = "food";
     public static final String BED = "bed";
-    public static final String LIBRARY = "library";
     public static final String DESK = "desk";
     public static final String CORPUS_1 = "corpus1";
     public static final String CORPUS_2 = "corpus2";
