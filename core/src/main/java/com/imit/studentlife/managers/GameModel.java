@@ -55,7 +55,7 @@ public class GameModel {
 
         addYardColliders();
 
-        npcs.add(new NPC(325, 310, "Студент Вася"));
+        npcs.add(new NPC(365, 290, "Вася"));
     }
 
     private void addYardColliders() {
@@ -147,7 +147,7 @@ public class GameModel {
         player.setPosition(newX, newY);
 
         for (NPC npc : npcs) {
-            npc.update(delta, npc.getName().equals("Студент Вася"));
+            npc.update(delta, npc.getName().equals("Вася"));
         }
 
         updateEnvironment(delta);

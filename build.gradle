@@ -4,18 +4,15 @@ buildscript {
     gradlePluginPortal()
     mavenLocal()
     google()
-    maven { url = 'https:
+    maven { url = 'https://oss.sonatype.org/content/repositories/snapshots/' }
   }
   dependencies {
-
-
   }
 }
 
 allprojects {
   apply plugin: 'eclipse'
   apply plugin: 'idea'
-
 
   idea {
     module {
@@ -30,19 +27,12 @@ configure(subprojects) {
   java.sourceCompatibility = 17
   java.targetCompatibility = 17
 
-
-
   tasks.register('generateAssetList') {
     inputs.dir("${project.rootDir}/assets/")
 
     File assetsFolder = new File("${project.rootDir}/assets/")
-
     File assetsFile = new File(assetsFolder, "assets.txt")
-
     assetsFile.delete()
-
-
-
 
     fileTree(assetsFolder).collect { assetsFolder.relativePath(it) }.sort().each {
       assetsFile.append(it + "\n")
@@ -60,10 +50,9 @@ subprojects {
   ext.appName = 'StudentLifeOSU'
   repositories {
     mavenCentral()
-
     mavenLocal()
-    maven { url = 'https:
-    maven { url = 'https:
+    maven { url = 'https://oss.sonatype.org/content/repositories/snapshots/' }
+    maven { url = 'https://jitpack.io' }
   }
 }
 

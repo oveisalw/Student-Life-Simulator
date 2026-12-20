@@ -145,8 +145,25 @@ public class GameScreen implements Screen {
     }
 
     private void handleDialogue(NPC npc) {
-        model.pushNotification("Студент Вася: Привет! Советую поспать, а то вылетишь.");
+        if (npc.getName().equals("Преподаватель")) {
+            Resource r = model.player.getResource();
+            if (!model.isLabPassed) {
+                if (r.getKnowledge() >= 30) {
+                    model.isLabPassed = true;
+                    r.setMoney(r.getMoney() + 500);
+                    model.pushNotification("Преподаватель: Лаба зачтена! (+500 руб.)");
+                } else {
+                    model.pushNotification("Преподаватель: Иди поучись (нужно 30 знаний).");
+                }
+            } else {
+                model.pushNotification("Преподаватель: Ты уже сдал лабу, свободен.");
+            }
+        } else {
+            model.pushNotification(npc.getNextPhrase());
+        }
     }
+
+
 
     private void interact(GameObject obj) {
         int hour = model.gameTime.getHour();

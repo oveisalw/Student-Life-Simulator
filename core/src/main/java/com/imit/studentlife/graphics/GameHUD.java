@@ -70,8 +70,14 @@ public class GameHUD {
         font.setColor(Color.WHITE);
 
         if (model.lastNotification != null && !model.lastNotification.isEmpty()) {
-            font.setColor(Color.YELLOW);
-            font.draw(batch, model.lastNotification, 320, 700);
+            String text = model.lastNotification;
+            if (text.startsWith("[ANGRY]")) {
+                font.setColor(Color.RED);
+                text = text.substring(7);
+            } else {
+                font.setColor(Color.YELLOW);
+            }
+            font.draw(batch, text, 320, 700);
             font.setColor(Color.WHITE);
         }
 

@@ -1,21 +1,19 @@
-
 buildscript {
   repositories {
     gradlePluginPortal()
   }
   dependencies {
-
     classpath "io.github.fourlastor:construo:2.1.0"
-    if(enableGraalNative == 'true') {
+    if (enableGraalNative == 'true') {
       classpath "org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin:0.9.28"
     }
   }
 }
+
 plugins {
   id "application"
 }
 apply plugin: 'io.github.fourlastor.construo'
-
 
 import io.github.fourlastor.construo.Target
 
@@ -26,7 +24,7 @@ eclipse.project.name = appName + '-lwjgl3'
 java.sourceCompatibility = 17
 java.targetCompatibility = 17
 if (JavaVersion.current().isJava9Compatible()) {
-        compileJava.options.release.set(17)
+  compileJava.options.release.set(17)
 }
 
 dependencies {
@@ -35,12 +33,11 @@ dependencies {
   implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
   implementation project(':core')
 
-  if(enableGraalNative == 'true') {
+  if (enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
-
   }
 
-  constraints{
+  constraints {
     implementation("org.lwjgl:lwjgl:$lwjgl3Version")
     implementation("org.lwjgl:lwjgl-glfw:$lwjgl3Version")
     implementation("org.lwjgl:lwjgl-jemalloc:$lwjgl3Version")
@@ -54,14 +51,11 @@ def os = System.properties['os.name'].toLowerCase(Locale.ROOT)
 
 run {
   workingDir = rootProject.file('assets').path
-
-
   jvmArgs += "--enable-native-access=ALL-UNNAMED"
   if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
 }
 
 jar {
-
   archiveFileName.set("${appName}-${projectVersion}.jar")
 
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -73,8 +67,6 @@ jar {
     exclude('META-INF/INDEX.LIST', 'META-INF/maven/**')
   }
 
-
-
   manifest {
     attributes 'Main-Class': application.mainClass, 'Enable-Native-Access': 'ALL-UNNAMED', 'Multi-Release': 'true'
   }
@@ -83,8 +75,6 @@ jar {
     file(archiveFile).setExecutable(true, false)
   }
 }
-
-
 
 tasks.register("jarMac") {
   dependsOn("jar")
@@ -98,8 +88,6 @@ tasks.register("jarMac") {
   }
 }
 
-
-
 tasks.register("jarLinux") {
   dependsOn("jar")
   group("build")
@@ -111,8 +99,6 @@ tasks.register("jarLinux") {
       'META-INF/INDEX.LIST', 'META-INF/maven/**')
   }
 }
-
-
 
 tasks.register("jarWin") {
   dependsOn("jar")
@@ -127,49 +113,37 @@ tasks.register("jarWin") {
 }
 
 construo {
-
   name.set(appName)
-
   humanName.set(appName)
   jlink {
     guessModulesFromJar.set(false)
-
     modules.addAll("java.base", "java.management", "java.desktop", "jdk.unsupported")
   }
 
   targets.configure {
     register("linuxX64", Target.Linux) {
       architecture.set(Target.Architecture.X86_64)
-      jdkUrl.set("https:
-
+      jdkUrl.set("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_x64_linux_hotspot_17.0.13_11.tar.gz")
     }
     register("macM1", Target.MacOs) {
       architecture.set(Target.Architecture.AARCH64)
-      jdkUrl.set("https:
-
+      jdkUrl.set("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_aarch64_mac_hotspot_17.0.13_11.tar.gz")
       identifier.set("com.imit.studentlife." + appName)
-
       macIcon.set(project.file("icons/logo.icns"))
     }
     register("macX64", Target.MacOs) {
       architecture.set(Target.Architecture.X86_64)
-      jdkUrl.set("https:
-
+      jdkUrl.set("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_x64_mac_hotspot_17.0.13_11.tar.gz")
       identifier.set("com.imit.studentlife." + appName)
-
       macIcon.set(project.file("icons/logo.icns"))
     }
     register("winX64", Target.Windows) {
       architecture.set(Target.Architecture.X86_64)
-
       icon.set(project.file("icons/logo.png"))
-      jdkUrl.set("https:
-
-
+      jdkUrl.set("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_x64_windows_hotspot_17.0.13_11.zip")
     }
   }
 }
-
 
 tasks.register('dist') {
   dependsOn 'jar'
@@ -192,18 +166,10 @@ distributions {
 startScripts.dependsOn(':lwjgl3:jar')
 startScripts.classpath = project.tasks.jar.outputs.files
 
-
-
-
-
-
-
-
-
 tasks.withType(JavaExec.class).configureEach {
   environment("__GL_THREADED_OPTIMIZATIONS", 0)
 }
 
-if(enableGraalNative == 'true') {
+if (enableGraalNative == 'true') {
   apply from: file("nativeimage.gradle")
 }

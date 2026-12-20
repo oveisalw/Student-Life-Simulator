@@ -1,16 +1,16 @@
 package com.imit.studentlife.graphics;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.GameObject;
 import com.imit.studentlife.entities.NPC;
 import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.entities.PlayerAnimator;
 import com.imit.studentlife.managers.GameModel;
-import com.badlogic.gdx.graphics.Color;
-import com.imit.studentlife.entities.GameObject;
 
 public class GameRenderer {
     private StudentLifeGame game;
@@ -34,23 +34,19 @@ public class GameRenderer {
         game.batch.begin();
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
         game.batch.draw(playerAnimator.getCurrentFrame(), model.player.getX(), model.player.getY(), Player.WIDTH, Player.HEIGHT);
-        game.batch.end();
 
-        shapeRenderer.setProjectionMatrix(game.camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-
+        // Рисуем анимированный спрайт Студента Васи вместо зелёного квадрата
         for (NPC npc : model.npcs) {
-            if (!npc.getName().equals("Студент Вася")) continue;
-            shapeRenderer.setColor(0f, 1f, 0f, 1f);
-            shapeRenderer.rect(npc.getX(), npc.getY(), 32, 32);
+            if (!npc.getName().equals("Вася")) continue;
+            npc.render(game.batch);
         }
-
-        shapeRenderer.end();
+        game.batch.end();
 
         int hour = model.gameTime.getHour();
         if (hour >= 20 || hour < 6) {
             Gdx.gl.glEnable(GL20.GL_BLEND);
             Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            shapeRenderer.setProjectionMatrix(game.camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
             shapeRenderer.setColor(0f, 0f, 0f, 0.6f);
             shapeRenderer.rect(0, 0, 1280, 720);
@@ -61,8 +57,8 @@ public class GameRenderer {
         game.batch.begin();
 
         for (NPC npc : model.npcs) {
-            if (!npc.getName().equals("Студент Вася")) continue;
-            game.font.draw(game.batch, npc.getName(), npc.getX(), npc.getY() + 40);
+            if (!npc.getName().equals("Вася")) continue;
+            game.font.draw(game.batch, npc.getName(), npc.getX() - 15, npc.getY() + 70);
         }
 
         String streetHint = "";
@@ -106,7 +102,6 @@ public class GameRenderer {
         }
     }
 
-
     private void renderExitConfirmDialog() {
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
@@ -117,11 +112,9 @@ public class GameRenderer {
         shapeRenderer.setColor(0f, 0f, 0f, 0.65f);
         shapeRenderer.rect(0, 0, 1280, 720);
 
-
         shapeRenderer.setColor(0.1f, 0.1f, 0.15f, 0.95f);
         shapeRenderer.rect(240, 260, 800, 200);
         shapeRenderer.end();
-
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(Color.SCARLET);
