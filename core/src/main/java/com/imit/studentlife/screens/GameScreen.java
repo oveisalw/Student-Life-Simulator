@@ -3,6 +3,9 @@ package com.imit.studentlife.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 import com.imit.studentlife.StudentLifeGame;
 import com.imit.studentlife.entities.GameObject;
 import com.imit.studentlife.entities.NPC;
@@ -18,6 +21,8 @@ public class GameScreen implements Screen {
     private final StudentLifeGame game;
     private GameModel model;
     private GameRenderer renderer;
+    private ShapeRenderer debugRenderer;
+    private boolean showDebugColliders = false;
 
     public GameScreen(StudentLifeGame game) {
         this.game = game;
@@ -37,10 +42,15 @@ public class GameScreen implements Screen {
     @Override
     public void show() {
         renderer = new GameRenderer(game);
+        debugRenderer = new ShapeRenderer();
     }
 
     @Override
     public void render(float delta) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
+            showDebugColliders = !showDebugColliders;
+        }
+
         handleInput();
         if (game.getScreen() != this) return;
 
@@ -57,6 +67,22 @@ public class GameScreen implements Screen {
         }
 
         renderer.render(model);
+
+        if (showDebugColliders) {
+            debugRenderer.setProjectionMatrix(game.camera.combined);
+            debugRenderer.begin(ShapeRenderer.ShapeType.Line);
+
+            debugRenderer.setColor(Color.RED);
+            for (Rectangle wall : model.walls) {
+                debugRenderer.rect(wall.x, wall.y, wall.width, wall.height);
+            }
+
+            debugRenderer.setColor(Color.GREEN);
+            Rectangle foot = model.getPlayerHitbox(model.player.getX(), model.player.getY());
+            debugRenderer.rect(foot.x, foot.y, foot.width, foot.height);
+
+            debugRenderer.end();
+        }
     }
 
     private void handleInput() {
@@ -152,6 +178,7 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
         if (renderer != null) renderer.dispose();
+        if (debugRenderer != null) debugRenderer.dispose();
     }
 
     @Override public void resize(int width, int height) {}
