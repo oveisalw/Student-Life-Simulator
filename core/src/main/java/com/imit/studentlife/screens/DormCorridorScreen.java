@@ -20,7 +20,7 @@ public class DormCorridorScreen extends BaseInteriorScreen {
     private float playerX = 120f;
     private float playerY = 210f;
     private float playerSize = 160f;
-    private float speed = 200f;
+    private float speed = 100f;
 
     private final float doorX = 630f;
     private final float doorY = 340f;

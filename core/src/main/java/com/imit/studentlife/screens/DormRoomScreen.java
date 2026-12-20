@@ -24,7 +24,7 @@ public class DormRoomScreen extends BaseInteriorScreen {
     private float playerX = 605f;
     private float playerY = 60f;
     private float playerSize = 105f;
-    private float speed = 200f;
+    private float speed = 100f;
 
     public DormRoomScreen(StudentLifeGame game, GameModel model) {
         super(game, model);

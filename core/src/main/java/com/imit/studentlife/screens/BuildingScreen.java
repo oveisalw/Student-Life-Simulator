@@ -22,7 +22,7 @@ public class BuildingScreen extends BaseInteriorScreen {
     private float playerX = 1070f;
     private float playerY = 300f;
     private float playerSize = 128f;
-    private float speed = 200f;
+    private float speed = 100f;
 
     public BuildingScreen(StudentLifeGame game, GameModel model, String buildingType) {
         super(game, model);

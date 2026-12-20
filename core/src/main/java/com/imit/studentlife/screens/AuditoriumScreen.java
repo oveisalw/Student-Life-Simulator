@@ -35,7 +35,7 @@ public class AuditoriumScreen extends BaseInteriorScreen {
     private float playerX = 600f;
     private float playerY = 100f;
     private float playerSize = 128f;
-    private float speed = 200f;
+    private float speed = 100f;
 
     private float teacherX = 135f;
     private float teacherY = 435f;
