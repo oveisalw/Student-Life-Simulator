@@ -4,7 +4,7 @@ buildscript {
     gradlePluginPortal()
     mavenLocal()
     google()
-    maven { url = 'https:
+    maven { url = 'https://sonatype.org' }
   }
   dependencies {
 
@@ -62,8 +62,10 @@ subprojects {
     mavenCentral()
 
     mavenLocal()
-    maven { url = 'https:
-    maven { url = 'https:
+    maven { url = 'https://sonatype.org' }
+
+    maven { url = 'https://sonatype.org' }
+
   }
 }
 

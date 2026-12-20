@@ -3,9 +3,9 @@ package com.imit.studentlife.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import com.imit.studentlife.StudentLifeGame;
@@ -14,15 +14,11 @@ public class NewGameScreen implements Screen {
     private final StudentLifeGame game;
 
     private Texture backgroundTexture;
-    private BitmapFont font;
 
-    private final float BTN_WIDTH = 400f;
-    private final float BTN_HEIGHT = 50f;
-    private final float BTN_SPACING = 25f;
+    private final float BTN_WIDTH = 420f;
+    private final float BTN_HEIGHT = 60f;
 
     private Rectangle rectSelectChar;
-    private Rectangle rectNoName1;
-    private Rectangle rectNoName2;
     private Vector3 touchPoint;
 
     public NewGameScreen(StudentLifeGame game) {
@@ -32,16 +28,13 @@ public class NewGameScreen implements Screen {
     @Override
     public void show() {
         backgroundTexture = new Texture("newgame_bg.jpg");
-        font = new BitmapFont();
-        font.getData().setScale(1.8f);
         touchPoint = new Vector3();
 
         float btnX = (1280f / 2f) - (BTN_WIDTH / 2f);
-        float startY = 380f;
+        float btnY = (720f / 2f) - (BTN_HEIGHT / 2f);
 
-        rectSelectChar = new Rectangle(btnX, startY, BTN_WIDTH, BTN_HEIGHT);
-        rectNoName1    = new Rectangle(btnX, startY - (BTN_HEIGHT + BTN_SPACING), BTN_WIDTH, BTN_HEIGHT);
-        rectNoName2    = new Rectangle(btnX, startY - (BTN_HEIGHT + BTN_SPACING) * 2, BTN_WIDTH, BTN_HEIGHT);
+        rectSelectChar = new Rectangle(btnX, btnY, BTN_WIDTH, BTN_HEIGHT);
+        game.font.getData().setScale(1.5f);
     }
 
     @Override
@@ -68,20 +61,29 @@ public class NewGameScreen implements Screen {
 
         game.batch.begin();
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
-        font.draw(game.batch, "SELECT CHARACTER", rectSelectChar.x + 60, rectSelectChar.y + 32);
-        font.draw(game.batch, "NO NAME", rectNoName1.x + 70, rectNoName1.y + 32);
-        font.draw(game.batch, "NO NAME", rectNoName2.x + 70, rectNoName2.y + 32);
+
+        game.font.setColor(Color.YELLOW);
+        game.font.draw(game.batch, "ВЫБОР ПЕРСОНАЖА", rectSelectChar.x + 45, rectSelectChar.y + 40);
+
+        game.font.getData().setScale(1f);
+        game.font.setColor(Color.WHITE);
+        game.font.draw(game.batch, "ESC - вернуться в главное меню", 20, 40);
+        game.font.getData().setScale(1.5f);
         game.batch.end();
+    }
+
+    @Override
+    public void hide() {
+        game.font.getData().setScale(1f);
+        game.font.setColor(Color.WHITE);
     }
 
     @Override public void resize(int width, int height) {}
     @Override public void pause() {}
     @Override public void resume() {}
-    @Override public void hide() {}
 
     @Override
     public void dispose() {
         if (backgroundTexture != null) backgroundTexture.dispose();
-        if (font != null) font.dispose();
     }
 }

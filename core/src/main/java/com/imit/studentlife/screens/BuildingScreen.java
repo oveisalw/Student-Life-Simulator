@@ -234,6 +234,9 @@ public class BuildingScreen extends BaseInteriorScreen {
     }
 
     private String getHintText() {
+        if (isNearExitDoor()) {
+            return "Нажмите E, чтобы выйти";
+        }
         if ("shop".equals(buildingType)) {
             String zone = getShopZone();
             switch (zone) {case "fridge":

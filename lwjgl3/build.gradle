@@ -140,20 +140,16 @@ construo {
   targets.configure {
     register("linuxX64", Target.Linux) {
       architecture.set(Target.Architecture.X86_64)
-      jdkUrl.set("https:
 
     }
     register("macM1", Target.MacOs) {
       architecture.set(Target.Architecture.AARCH64)
-      jdkUrl.set("https:
-
       identifier.set("com.imit.studentlife." + appName)
 
       macIcon.set(project.file("icons/logo.icns"))
     }
     register("macX64", Target.MacOs) {
       architecture.set(Target.Architecture.X86_64)
-      jdkUrl.set("https:
 
       identifier.set("com.imit.studentlife." + appName)
 
@@ -163,7 +159,6 @@ construo {
       architecture.set(Target.Architecture.X86_64)
 
       icon.set(project.file("icons/logo.png"))
-      jdkUrl.set("https:
 
 
     }
