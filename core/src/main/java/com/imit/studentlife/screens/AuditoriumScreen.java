@@ -133,12 +133,12 @@ public class AuditoriumScreen extends BaseInteriorScreen {
                 Resource r = model.player.getResource();
                 if (model.schedule.isClassTimeNow(model.gameTime)) {
                     model.schedule.markCurrentClassAttended(model.gameTime);
-                    r.study(6f);
+                    r.study(2.5f); // Было 6f
                     r.setMood(r.getMood() - 3f);
                     model.gameTime.addHours(1.5f);
                     model.pushNotification("Отсидел пару в корпусе №" + corpusNumber + "! Знания: " + (int) r.getKnowledge());
                 } else {
-                    r.study(3f);
+                    r.study(0.8f); // Было 3f
                     model.gameTime.addHours(1f);
                     model.pushNotification("Позанимался в аудитории! Знания: " + (int) r.getKnowledge());
                 }

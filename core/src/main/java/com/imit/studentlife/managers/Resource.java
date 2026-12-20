@@ -13,7 +13,7 @@ public class Resource {
     private static final float HUNGER_RATE = 0.35f;
     private static final float SLEEP_RATE = 0.25f;
     private static final float MOOD_RATE = 0.08f;
-    private static final float KNOWLEDGE_DECAY_RATE = 0.04f; // ~5.7 знаний в игровой день
+    private static final float KNOWLEDGE_DECAY_RATE = 0.03f;
 
     public Resource() {
         this.hunger = 100f;
@@ -44,14 +44,6 @@ public class Resource {
         return true;
     }
 
-    public boolean eat(float amount) {
-        return eat(amount, 150f);
-    }
-
-    public void rest(float hours) {
-        sleep = clamp(sleep + hours * 10f);
-    }
-
     public void study(float baseAmount) {
         // Настроение влияет на эффективность учебы
         float multiplier = 1.0f;
@@ -66,8 +58,8 @@ public class Resource {
 
         // 1 пара (baseAmount = 6) отнимает 15 сна и 10 сытости
         // За 3 пары уйдет 45 сна — к вечеру устанешь, но не упадешь в обморок
-        sleep = clamp(sleep - baseAmount * 2.5f);
-        hunger = clamp(hunger - baseAmount * 1.6f);
+        sleep = clamp(sleep - 15f);
+        hunger = clamp(hunger - 10f);
     }
 
 

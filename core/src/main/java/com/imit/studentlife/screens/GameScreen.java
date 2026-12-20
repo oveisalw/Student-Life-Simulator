@@ -54,16 +54,26 @@ public class GameScreen implements Screen {
         handleInput();
         if (game.getScreen() != this) return;
 
-        model.update(delta);
-        if (model.isExpelled) {
-            game.setScreen(new EndGameScreen(game, false));
-            return;
-        }
+        // Пока открыто окно подтверждения выхода, мир на паузе
+        if (!model.isExitConfirmOpen) {
+            model.update(delta);
 
-        if (ExamManager.isExamDay(model.gameTime)) {
-            boolean passed = ExamManager.takeExam(model);
-            game.setScreen(new EndGameScreen(game, passed));
-            return;
+            if (model.justFainted) {
+                model.justFainted = false;
+                game.setScreen(new DormRoomScreen(game, model, 65f, 210f));
+                return;
+            }
+
+            if (model.isExpelled) {
+                game.setScreen(new EndGameScreen(game, false, model.expulsionReason));
+                return;
+            }
+
+            if (ExamManager.isExamDay(model.gameTime)) {
+                boolean passed = ExamManager.takeExam(model);
+                game.setScreen(new EndGameScreen(game, passed, model.expulsionReason));
+                return;
+            }
         }
 
         renderer.render(model);
@@ -86,8 +96,19 @@ public class GameScreen implements Screen {
     }
 
     private void handleInput() {
+        // Если окно подтверждения выхода уже открыто — ждем ответа игрока
+        if (model.isExitConfirmOpen) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.Y) || Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                model.isExitConfirmOpen = false;
+                game.setScreen(new MenuScreen(game));
+            } else if (Gdx.input.isKeyJustPressed(Input.Keys.N) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+                model.isExitConfirmOpen = false;
+            }
+            return; // Блокируем остальные клавиши, пока открыто окно
+        }
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new MenuScreen(game));
+            model.isExitConfirmOpen = true;
             return;
         }
 
@@ -124,22 +145,7 @@ public class GameScreen implements Screen {
     }
 
     private void handleDialogue(NPC npc) {
-        if (npc.getName().equals("Преподаватель")) {
-            Resource r = model.player.getResource();
-            if (!model.isLabPassed) {
-                if (r.getKnowledge() >= 30) {
-                    model.isLabPassed = true;
-                    r.setMoney(r.getMoney() + 500);
-                    model.pushNotification("Преподаватель: Лаба зачтена! (+500 руб.)");
-                } else {
-                    model.pushNotification("Преподаватель: Иди поучись (нужно 30 знаний).");
-                }
-            } else {
-                model.pushNotification("Преподаватель: Ты уже сдал лабу, свободен.");
-            }
-        } else {
-            model.pushNotification("Студент Вася: Привет! Советую поспать, а то вылетишь.");
-        }
+        model.pushNotification("Студент Вася: Привет! Советую поспать, а то вылетишь.");
     }
 
     private void interact(GameObject obj) {

@@ -15,6 +15,7 @@ public class GameModel {
     public Schedule schedule;
     public boolean isLabPassed = false;
     public EventManager eventManager;
+    public String expulsionReason = "";
 
     public static final int MAX_MISSED_CLASSES = 15;
     public static final int MAX_FAINTS = 4;
@@ -26,6 +27,9 @@ public class GameModel {
     public String lastNotification = "";
     public float notificationTimer = 0f;
     public boolean justFainted = false;
+
+    public boolean isExitConfirmOpen = false;
+
 
     public GameModel() {
         player = new Player(640, 50);
@@ -185,6 +189,7 @@ public class GameModel {
 
             if (faintCount >= MAX_FAINTS) {
                 isExpelled = true;
+                expulsionReason = "Причина: критическое истощение (4 обморока за семестр)";
                 return;
             }
 
@@ -198,6 +203,7 @@ public class GameModel {
 
         if (missedClasses >= MAX_MISSED_CLASSES) {
             isExpelled = true;
+            expulsionReason = "Причина: систематические прогулы (" + missedClasses + " пропусков)";
         }
     }
 }

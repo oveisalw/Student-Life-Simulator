@@ -55,4 +55,8 @@ public class EventManager {
                 break;
         }
     }
+
+    public void syncDay(int day) {
+        this.lastEventDay = day;
+    }
 }

@@ -66,4 +66,10 @@ public class Schedule {
         if (totalMinutes >= 13 * 60 && totalMinutes <= 14 * 60 + 30) return "Сейчас пара: Физика (13:00-14:30)";
         return "Сейчас нет пар. Свободное время.";
     }
+
+    public void syncDay(int day) {
+        this.lastCheckedDay = day;
+        this.class1Attended = this.class2Attended = this.class3Attended = false;
+        this.class1Checked = this.class2Checked = this.class3Checked = false;
+    }
 }

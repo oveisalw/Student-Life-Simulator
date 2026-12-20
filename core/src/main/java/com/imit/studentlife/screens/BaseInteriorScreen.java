@@ -29,19 +29,19 @@ public abstract class BaseInteriorScreen implements Screen {
         model.updateInside(delta);
 
         if (model.isExpelled) {
-            game.setScreen(new EndGameScreen(game, false));
+            game.setScreen(new EndGameScreen(game, false, model.expulsionReason));
             return;
         }
 
         if (ExamManager.isExamDay(model.gameTime)) {
             boolean passed = ExamManager.takeExam(model);
-            game.setScreen(new EndGameScreen(game, passed));
+            game.setScreen(new EndGameScreen(game, passed, model.expulsionReason));
             return;
         }
 
         if (model.justFainted) {
             model.justFainted = false;
-            game.setScreen(new GameScreen(game, model));
+            game.setScreen(new DormRoomScreen(game, model, 65f, 210f));
             return;
         }
 

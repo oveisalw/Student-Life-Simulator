@@ -198,7 +198,11 @@ public class BuildingScreen extends BaseInteriorScreen {
         // Подработка в магазине на клавишу R
         if ("shop".equals(buildingType) && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             Resource r = model.player.getResource();
-            if (r.getHunger() <= 15f || r.getSleep() <= 20f) {
+            int hour = model.gameTime.getHour();
+
+            if (hour < 8 || hour >= 22) {
+                model.pushNotification("Смена закончена! Магазин закрывается на ночь (работает до 22:00).");
+            } else if (r.getHunger() <= 15f || r.getSleep() <= 20f) {
                 model.pushNotification("Слишком устал или голоден для работы!");
             } else {
                 r.setMoney(r.getMoney() + 600);
@@ -237,13 +241,7 @@ public class BuildingScreen extends BaseInteriorScreen {
     }
 
     private String getHintText() {
-        if (isNearExitDoor()) {
-            return "Нажмите E, чтобы выйти";
-        }
         if ("shop".equals(buildingType)) {
-            if (isNearExitDoor()) {
-                return "Выход на улицу | Нажмите [E], чтобы выйти";
-            }
             String zone = getShopZone();
             switch (zone) {case "fridge":
                 return "Холодильник | [E] Купить энергетик (120 руб.: Сон +10, Настроение +15) | [R] Подработка";
@@ -297,12 +295,12 @@ public class BuildingScreen extends BaseInteriorScreen {
         } else {
             if (model.schedule.isClassTimeNow(model.gameTime)) {
                 model.schedule.markCurrentClassAttended(model.gameTime);
-                r.study(6f);
+                r.study(2.5f); // Было 6f
                 r.setMood(r.getMood() - 3f);
                 model.gameTime.addHours(1.5f);
                 model.pushNotification("Сходил на лекцию в главном корпусе! Знания: " + (int) r.getKnowledge());
             } else {
-                r.study(3f);
+                r.study(0.8f); // Было 3f
                 model.gameTime.addHours(1f);
                 model.pushNotification("Позанимался в читальном зале! Знания: " + (int) r.getKnowledge());
             }
@@ -321,22 +319,22 @@ public class BuildingScreen extends BaseInteriorScreen {
     }
     private void handleCanteenMenuInput() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
-            buyCanteenMeal("Комплексный обед \"Сытый студент\"", 250f, 70f, 30f);
+            buyCanteenMeal("Комплексный обед \"Сытый студент\"", 250f, 70f, 30f, 0.5f);
         } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) {
-            buyCanteenMeal("Комплексный обед \"Быстрый перекус\"", 120f, 40f, 5f);
+            buyCanteenMeal("Комплексный обед \"Быстрый перекус\"", 120f, 40f, 5f, 0.5f);
         } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) {
-            buyCanteenMeal("Комплексный обед \"Легкий обед\"", 100f, 30f, 10f);
+            buyCanteenMeal("Комплексный обед \"Легкий обед\"", 100f, 30f, 10f, 0.5f);
         } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_4)) {
-            buyCanteenMeal("Только первое (суп)", 50f, 10f, 5f);
+            buyCanteenMeal("Только первое (суп)", 50f, 10f, 5f, 0.25f);
         } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_5)) {
-            buyCanteenMeal("Только второе", 70f, 15f, 10f);
+            buyCanteenMeal("Только второе", 70f, 15f, 10f, 0.25f);
         } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_6)) {
-            buyCanteenMeal("Горячий шоколад", 50f, 1f, 10f);
+            buyCanteenMeal("Горячий шоколад", 50f, 1f, 10f, 0.1f);
         } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_7)) {
-            buyCanteenMeal("Сладкая булочка", 40f, 5f, 10f);
+            buyCanteenMeal("Сладкая булочка", 40f, 5f, 10f, 0.1f);
         }
     }
-    private void buyCanteenMeal(String mealName, float cost, float hungerAdd, float moodAdd) {
+    private void buyCanteenMeal(String mealName, float cost, float hungerAdd, float moodAdd, float hoursSpent) {
         Resource r = model.player.getResource();
         if (r.getMoney() < cost) {
             model.pushNotification("Не хватает денег! Нужно " + (int) cost + " руб.");
@@ -345,7 +343,8 @@ public class BuildingScreen extends BaseInteriorScreen {
         r.setMoney(r.getMoney() - cost);
         r.setHunger(r.getHunger() + hungerAdd);
         r.setMood(r.getMood() + moodAdd);
-        model.gameTime.addHours(0.5f);
+        model.gameTime.addHours(hoursSpent);
+
         isCanteenMenuOpen = false;
         model.pushNotification("Вы купили: " + mealName + " (-" + (int) cost + " руб., Сытость +" + (int) hungerAdd + ")");
     }

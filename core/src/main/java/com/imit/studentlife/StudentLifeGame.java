@@ -33,7 +33,7 @@ public class StudentLifeGame extends Game {
         parameter.color = Color.WHITE;
         parameter.borderWidth = 2f;
         parameter.borderColor = Color.BLACK;
-        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:!?.,-()+= №/";
+        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:!?.,-()+= №Э\"/";
         font = generator.generateFont(parameter);
         generator.dispose();
 

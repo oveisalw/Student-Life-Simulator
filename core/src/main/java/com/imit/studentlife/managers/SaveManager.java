@@ -62,6 +62,8 @@ public class SaveManager {
 
             model.gameTime.setTimeInMinutes(data.timeInMinutes);
             model.gameTime.setDay(data.day);
+            model.eventManager.syncDay(data.day);
+            model.schedule.syncDay(data.day);
 
             model.missedClasses = data.missedClasses;
             model.faintCount = data.faintCount;

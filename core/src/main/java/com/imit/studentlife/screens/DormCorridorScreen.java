@@ -29,6 +29,12 @@ public class DormCorridorScreen extends BaseInteriorScreen {
         super(game, model);
     }
 
+    public DormCorridorScreen(StudentLifeGame game, GameModel model, float spawnX, float spawnY) {
+        super(game, model);
+        this.playerX = spawnX;
+        this.playerY = spawnY;
+    }
+
     @Override
     public void show() {
         bgTexture = new Texture("corridor_bg.png");

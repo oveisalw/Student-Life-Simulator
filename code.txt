@@ -34,7 +34,7 @@ public class StudentLifeGame extends Game {
         parameter.color = Color.WHITE;
         parameter.borderWidth = 2f;
         parameter.borderColor = Color.BLACK;
-        parameter.characters = "РђР‘Р’Р“Р”Р•РЃР–Р—РР™РљР›РњРќРћРџР РЎРўРЈР¤РҐР¦Р§РЁР©РЄР«Р¬Р­Р®РЇР°Р±РІРіРґРµС‘Р¶Р·РёР№РєР»РјРЅРѕРїСЂСЃС‚СѓС„С…С†С‡С€С‰СЉС‹СЊСЌСЋСЏABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:!?.,-()+= в„–/";
+        parameter.characters = "РђР‘Р’Р“Р”Р•РЃР–Р—РР™РљР›РњРќРћРџР РЎРўРЈР¤РҐР¦Р§РЁР©РЄР«Р¬Р­Р®РЇР°Р±РІРіРґРµС‘Р¶Р·РёР№РєР»РјРЅРѕРїСЂСЃС‚СѓС„С…С†С‡С€С‰СЉС‹СЊСЌСЋСЏABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:!?.,-()+= в„–Р­\"/";
         font = generator.generateFont(parameter);
         generator.dispose();
 
@@ -147,9 +147,12 @@ import com.imit.studentlife.managers.Resource;
 public class Player {
     public static final float WIDTH = 64f;
     public static final float HEIGHT = 64f;
-    private float x, y;
-    private float speed = 70f;
+    private static final float OUTDOOR_SPEED = 160f;
+    public static final float INDOOR_SPEED = 180f;
     private Resource resource = new Resource();
+
+    private float x, y;
+    private float speed = OUTDOOR_SPEED;
 
     public Player(float startX, float startY) {
         this.x = startX;
@@ -344,7 +347,14 @@ public class GameHUD {
         font.draw(batch, "Р”РµРЅСЊ: " + model.gameTime.getDay(), 1050, 700);
         font.draw(batch, "Р’СЂРµРјСЏ: " + String.format("%02d:%02d", model.gameTime.getHour(), model.gameTime.getMinute()), 1050, 670);
         font.draw(batch, "Р”РµРЅСЊРіРё: " + (int) r.getMoney() + " СЂСѓР±.", 1050, 640);
+
         font.draw(batch, "РџСЂРѕРїСѓСЃРєРё: " + model.missedClasses + " / " + GameModel.MAX_MISSED_CLASSES, 1050, 610);
+        int labsDone = (model.isLabPassed ? 1 : 0) + (model.isLab2Passed ? 1 : 0);
+        font.draw(batch, "Р›Р°Р±С‹: " + labsDone + " / 2  |  РЎРµСЃСЃРёСЏ: 30 РґРµРЅСЊ", 980, 580);
+
+        font.setColor(Color.CYAN); // РњРѕР¶РЅРѕ РІС‹РґРµР»РёС‚СЊ РіРѕР»СѓР±С‹Рј РёР»Рё РѕСЃС‚Р°РІРёС‚СЊ Р±РµР»С‹Рј (Color.WHITE)
+        font.draw(batch, model.schedule.getCurrentClassName(model.gameTime), 20, 95);
+        font.setColor(Color.WHITE);
 
         if (model.lastNotification != null && !model.lastNotification.isEmpty()) {
             font.setColor(Color.YELLOW);
@@ -380,6 +390,8 @@ import com.imit.studentlife.entities.NPC;
 import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.entities.PlayerAnimator;
 import com.imit.studentlife.managers.GameModel;
+import com.badlogic.gdx.graphics.Color;
+import com.imit.studentlife.entities.GameObject;
 
 public class GameRenderer {
     private StudentLifeGame game;
@@ -434,11 +446,86 @@ public class GameRenderer {
             game.font.draw(game.batch, npc.getName(), npc.getX(), npc.getY() + 40);
         }
 
-        game.font.draw(game.batch, model.schedule.getCurrentClassName(model.gameTime), 20, 50);
+        String streetHint = "";
+        for (NPC npc : model.npcs) {
+            if (npc.isPlayerNear(model.player.getX(), model.player.getY())) {
+                streetHint = "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РїРѕРіРѕРІРѕСЂРёС‚СЊ (" + npc.getName() + ")";
+                break;
+            }
+        }
 
+        if (streetHint.isEmpty()) {
+            for (GameObject obj : model.objects) {
+                if (obj.isPlayerNear(model.player.getX(), model.player.getY())) {
+                    streetHint = getBuildingEntranceHint(obj.getType());
+                    break;
+                }
+            }
+        }
+
+        if (!streetHint.isEmpty()) {
+            game.font.draw(game.batch, streetHint, 20, 40);
+        }
         game.batch.end();
 
         game.hud.renderAll(game.batch, model, game.camera);
+
+        if (model.isExitConfirmOpen) {
+            renderExitConfirmDialog();
+        }
+    }
+
+    private String getBuildingEntranceHint(String type) {
+        switch (type) {
+            case GameObject.BED:      return "РћР±С‰РµР¶РёС‚РёРµ | РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё";
+            case GameObject.FOOD:     return "РЎС‚РѕР»РѕРІР°СЏ (08:00 - 19:00) | РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё";
+            case GameObject.SHOP:     return "РњР°РіР°Р·РёРЅ (08:00 - 22:00) | РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё";
+            case GameObject.DESK:     return "Р“Р»Р°РІРЅС‹Р№ РєРѕСЂРїСѓСЃ РћР“РЈ (08:00 - 20:00) | РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё";
+            case GameObject.CORPUS_1: return "РљРѕСЂРїСѓСЃ в„–1 (08:00 - 20:00) | РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё";
+            case GameObject.CORPUS_2: return "РљРѕСЂРїСѓСЃ в„–2 (08:00 - 20:00) | РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё";
+            default:                  return "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё";
+        }
+    }
+
+
+    private void renderExitConfirmDialog() {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        shapeRenderer.setProjectionMatrix(game.camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        // Р—Р°С‚РµРјРЅСЏРµРј РІРµСЃСЊ СЌРєСЂР°РЅ РЅР° С„РѕРЅРµ
+        shapeRenderer.setColor(0f, 0f, 0f, 0.65f);
+        shapeRenderer.rect(0, 0, 1280, 720);
+
+        // РџР»Р°С€РєР° РґРёР°Р»РѕРіРѕРІРѕРіРѕ РѕРєРЅР° РїРѕ С†РµРЅС‚СЂСѓ
+        shapeRenderer.setColor(0.1f, 0.1f, 0.15f, 0.95f);
+        shapeRenderer.rect(240, 260, 800, 200);
+        shapeRenderer.end();
+
+        // РљСЂР°СЃРЅР°СЏ/Р·РѕР»РѕС‚Р°СЏ СЂР°РјРєР°
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.SCARLET);
+        shapeRenderer.rect(240, 260, 800, 200);
+        shapeRenderer.end();
+
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+
+        game.batch.begin();
+        game.font.setColor(Color.YELLOW);
+        game.font.draw(game.batch, "Р’С‹ СѓРІРµСЂРµРЅС‹, С‡С‚Рѕ С…РѕС‚РёС‚Рµ РІС‹Р№С‚Рё РІ РјРµРЅСЋ?", 380, 415);
+
+        game.font.setColor(Color.WHITE);
+        game.font.draw(game.batch, "РќРµСЃРѕС…СЂР°РЅРµРЅРЅС‹Р№ РїСЂРѕРіСЂРµСЃСЃ Р±СѓРґРµС‚ СѓС‚РµСЂСЏРЅ! (F5 - СЃРѕС…СЂР°РЅРёС‚СЊ)", 295, 365);
+
+        game.font.setColor(Color.GREEN);
+        game.font.draw(game.batch, "[Y / Enter] Р”Р°, РІС‹Р№С‚Рё", 340, 300);
+
+        game.font.setColor(Color.LIGHT_GRAY);
+        game.font.draw(game.batch, "[N / ESC] РћС‚РјРµРЅР°", 710, 300);
+
+        game.font.setColor(Color.WHITE);
+        game.batch.end();
     }
 
     public void dispose() {
@@ -505,12 +592,16 @@ public class EventManager {
                 break;
         }
     }
+
+    public void syncDay(int day) {
+        this.lastEventDay = day;
+    }
 }
 // === ExamManager.java ===
 package com.imit.studentlife.managers;
 
 public class ExamManager {
-    private static final int EXAM_DAY = 30;
+    private static final int EXAM_DAY = 2;
     private static final float PASS_KNOWLEDGE = 80f;
 
     public static boolean isExamDay(GameTime time) {
@@ -519,11 +610,35 @@ public class ExamManager {
 
     public static boolean takeExam(GameModel model) {
         Resource r = model.player.getResource();
-        if (!model.isLabPassed || !model.isLab2Passed) {
-            System.out.println("РџСЂРѕРІР°Р»: РЅРµС‚ РґРѕРїСѓСЃРєР° Рє СЌРєР·Р°РјРµРЅСѓ (РЅРµ СЃРґР°РЅС‹ РѕР±Рµ Р»Р°Р±РѕСЂР°С‚РѕСЂРЅС‹Рµ)");
+        if (!model.isLabPassed && !model.isLab2Passed) {
+            model.expulsionReason = "РџСЂРёС‡РёРЅР°: РЅРµС‚ РґРѕРїСѓСЃРєР° Рє СЌРєР·Р°РјРµРЅСѓ (РЅРµ СЃРґР°РЅС‹ РѕР±Рµ Р»Р°Р±РѕСЂР°С‚РѕСЂРЅС‹Рµ)";
             return false;
         }
-        return !(r.getKnowledge() < PASS_KNOWLEDGE || r.isStarving() || r.isExhausted() || r.isDepressed());
+        if (!model.isLabPassed) {
+            model.expulsionReason = "РџСЂРёС‡РёРЅР°: РЅРµС‚ РґРѕРїСѓСЃРєР° Рє СЌРєР·Р°РјРµРЅСѓ (РЅРµ СЃРґР°РЅР° Р»Р°Р±Р° РІ РљРѕСЂРїСѓСЃРµ в„–1)";
+            return false;
+        }
+        if (!model.isLab2Passed) {
+            model.expulsionReason = "РџСЂРёС‡РёРЅР°: РЅРµС‚ РґРѕРїСѓСЃРєР° Рє СЌРєР·Р°РјРµРЅСѓ (РЅРµ СЃРґР°РЅР° Р»Р°Р±Р° РІ РљРѕСЂРїСѓСЃРµ в„–2)";
+            return false;
+        }
+        if (r.getKnowledge() < PASS_KNOWLEDGE) {
+            model.expulsionReason = "РџСЂРёС‡РёРЅР°: РїСЂРѕРІР°Р» РЅР° СЌРєР·Р°РјРµРЅРµ (Р·РЅР°РЅРёР№: " + (int) r.getKnowledge() + " РёР· " + (int) PASS_KNOWLEDGE + ")";
+            return false;
+        }
+        if (r.isStarving()) {
+            model.expulsionReason = "РџСЂРёС‡РёРЅР°: РіРѕР»РѕРґРЅС‹Р№ РѕР±РјРѕСЂРѕРє РїСЂСЏРјРѕ РЅР° СЌРєР·Р°РјРµРЅРµ";
+            return false;
+        }
+        if (r.isExhausted()) {
+            model.expulsionReason = "РџСЂРёС‡РёРЅР°: СѓСЃРЅСѓР» РїСЂСЏРјРѕ РЅР° СЌРєР·Р°РјРµРЅРµ РѕС‚ РЅРµРґРѕСЃС‹РїР°";
+            return false;
+        }
+        if (r.isDepressed()) {
+            model.expulsionReason = "РџСЂРёС‡РёРЅР°: РЅРµСЂРІРЅС‹Р№ СЃСЂС‹РІ РЅР° СЌРєР·Р°РјРµРЅРµ (РЅР°СЃС‚СЂРѕРµРЅРёРµ < 20)";
+            return false;
+        }
+        return true;
     }
 }
 // === GameModel.java ===
@@ -544,6 +659,7 @@ public class GameModel {
     public Schedule schedule;
     public boolean isLabPassed = false;
     public EventManager eventManager;
+    public String expulsionReason = "";
 
     public static final int MAX_MISSED_CLASSES = 15;
     public static final int MAX_FAINTS = 4;
@@ -555,6 +671,9 @@ public class GameModel {
     public String lastNotification = "";
     public float notificationTimer = 0f;
     public boolean justFainted = false;
+
+    public boolean isExitConfirmOpen = false;
+
 
     public GameModel() {
         player = new Player(640, 50);
@@ -714,6 +833,7 @@ public class GameModel {
 
             if (faintCount >= MAX_FAINTS) {
                 isExpelled = true;
+                expulsionReason = "РџСЂРёС‡РёРЅР°: РєСЂРёС‚РёС‡РµСЃРєРѕРµ РёСЃС‚РѕС‰РµРЅРёРµ (4 РѕР±РјРѕСЂРѕРєР° Р·Р° СЃРµРјРµСЃС‚СЂ)";
                 return;
             }
 
@@ -727,6 +847,7 @@ public class GameModel {
 
         if (missedClasses >= MAX_MISSED_CLASSES) {
             isExpelled = true;
+            expulsionReason = "РџСЂРёС‡РёРЅР°: СЃРёСЃС‚РµРјР°С‚РёС‡РµСЃРєРёРµ РїСЂРѕРіСѓР»С‹ (" + missedClasses + " РїСЂРѕРїСѓСЃРєРѕРІ)";
         }
     }
 }
@@ -734,7 +855,7 @@ public class GameModel {
 package com.imit.studentlife.managers;
 
 public class GameTime {
-    private static final float GAME_MINUTES_PER_SECOND = 24f;
+    private static final float GAME_MINUTES_PER_SECOND = 10f;
     private static final float MINUTES_PER_DAY = 24 * 60;
 
     private float timeInMinutes;
@@ -788,6 +909,7 @@ public class Resource {
     private static final float HUNGER_RATE = 0.35f;
     private static final float SLEEP_RATE = 0.25f;
     private static final float MOOD_RATE = 0.08f;
+    private static final float KNOWLEDGE_DECAY_RATE = 0.03f;
 
     public Resource() {
         this.hunger = 100f;
@@ -801,6 +923,7 @@ public class Resource {
         hunger = clamp(hunger - HUNGER_RATE * delta);
         sleep = clamp(sleep - SLEEP_RATE * delta);
         mood = clamp(mood - MOOD_RATE * delta);
+        knowledge = clamp(knowledge - KNOWLEDGE_DECAY_RATE * delta);
     }
 
     private float clamp(float value) {
@@ -817,27 +940,24 @@ public class Resource {
         return true;
     }
 
-    public boolean eat(float amount) {
-        return eat(amount, 150f);
-    }
-
-    public void rest(float hours) {
-        sleep = clamp(sleep + hours * 10f);
-    }
-
     public void study(float baseAmount) {
+        // РќР°СЃС‚СЂРѕРµРЅРёРµ РІР»РёСЏРµС‚ РЅР° СЌС„С„РµРєС‚РёРІРЅРѕСЃС‚СЊ СѓС‡РµР±С‹
         float multiplier = 1.0f;
         if (mood >= 70f) {
-            multiplier = 1.25f;
+            multiplier = 1.2f; // РќР° РїРѕР·РёС‚РёРІРµ +20%
         } else if (mood < 30f) {
-            multiplier = 0.5f;
+            multiplier = 0.6f; // Р’ С‚РёР»СЊС‚Рµ СѓСЃРІР°РёРІР°РµС‚СЃСЏ 60%
         }
 
         float gainedKnowledge = baseAmount * multiplier;
         knowledge = clamp(knowledge + gainedKnowledge);
-        sleep = clamp(sleep - baseAmount * 1.5f);
-        hunger = clamp(hunger - baseAmount * 0.8f);
+
+        // 1 РїР°СЂР° (baseAmount = 6) РѕС‚РЅРёРјР°РµС‚ 15 СЃРЅР° Рё 10 СЃС‹С‚РѕСЃС‚Рё
+        // Р—Р° 3 РїР°СЂС‹ СѓР№РґРµС‚ 45 СЃРЅР° вЂ” Рє РІРµС‡РµСЂСѓ СѓСЃС‚Р°РЅРµС€СЊ, РЅРѕ РЅРµ СѓРїР°РґРµС€СЊ РІ РѕР±РјРѕСЂРѕРє
+        sleep = clamp(sleep - 15f);
+        hunger = clamp(hunger - 10f);
     }
+
 
     public void recoverFromFaint() {
         if (isStarving()) hunger = 40f;
@@ -868,7 +988,6 @@ package com.imit.studentlife.managers;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
-import com.imit.studentlife.entities.Player;
 
 public class SaveManager {
     private static final String SAVE_FILE = "save.json";
@@ -878,32 +997,38 @@ public class SaveManager {
         public float hunger, sleep, knowledge, mood, money;
         public float timeInMinutes;
         public int day;
+        public int missedClasses;
+        public int faintCount;
+        public boolean isLabPassed;
+        public boolean isLab2Passed;
     }
 
-    public static void saveGame(Player player, GameTime gameTime) {
+    public static void saveGame(GameModel model) {
         SaveData data = new SaveData();
-        data.x = player.getX();
-        data.y = player.getY();
+        data.x = model.player.getX();
+        data.y = model.player.getY();
 
-        Resource r = player.getResource();
+        Resource r = model.player.getResource();
         data.hunger = r.getHunger();
         data.sleep = r.getSleep();
         data.knowledge = r.getKnowledge();
         data.mood = r.getMood();
         data.money = r.getMoney();
 
-        data.timeInMinutes = gameTime.getTimeInMinutes();
-        data.day = gameTime.getDay();
+        data.timeInMinutes = model.gameTime.getTimeInMinutes();
+        data.day = model.gameTime.getDay();
+
+        data.missedClasses = model.missedClasses;
+        data.faintCount = model.faintCount;
+        data.isLabPassed = model.isLabPassed;
+        data.isLab2Passed = model.isLab2Passed;
 
         Json json = new Json();
-        String jsonString = json.toJson(data);
-
         FileHandle file = Gdx.files.local(SAVE_FILE);
-        file.writeString(jsonString, false);
-        System.out.println("РРіСЂР° СЃРѕС…СЂР°РЅРµРЅР° РІ " + file.file().getAbsolutePath());
+        file.writeString(json.toJson(data), false);
     }
 
-    public static boolean loadGame(Player player, GameTime gameTime) {
+    public static boolean loadGame(GameModel model) {
         FileHandle file = Gdx.files.local(SAVE_FILE);
         if (!file.exists()) return false;
 
@@ -911,17 +1036,25 @@ public class SaveManager {
             Json json = new Json();
             SaveData data = json.fromJson(SaveData.class, file.readString());
 
-            player.setPosition(data.x, data.y);
+            model.player.setPosition(data.x, data.y);
 
-            Resource r = player.getResource();
+            Resource r = model.player.getResource();
             r.setHunger(data.hunger);
             r.setSleep(data.sleep);
             r.setKnowledge(data.knowledge);
             r.setMood(data.mood);
             r.setMoney(data.money);
 
-            gameTime.setTimeInMinutes(data.timeInMinutes);
-            gameTime.setDay(data.day);
+            model.gameTime.setTimeInMinutes(data.timeInMinutes);
+            model.gameTime.setDay(data.day);
+            model.eventManager.syncDay(data.day);
+            model.schedule.syncDay(data.day);
+
+            model.missedClasses = data.missedClasses;
+            model.faintCount = data.faintCount;
+            model.isLabPassed = data.isLabPassed;
+            model.isLab2Passed = data.isLab2Passed;
+            model.isExpelled = false;
 
             return true;
         } catch (Exception e) {
@@ -999,6 +1132,12 @@ public class Schedule {
         if (totalMinutes >= 13 * 60 && totalMinutes <= 14 * 60 + 30) return "РЎРµР№С‡Р°СЃ РїР°СЂР°: Р¤РёР·РёРєР° (13:00-14:30)";
         return "РЎРµР№С‡Р°СЃ РЅРµС‚ РїР°СЂ. РЎРІРѕР±РѕРґРЅРѕРµ РІСЂРµРјСЏ.";
     }
+
+    public void syncDay(int day) {
+        this.lastCheckedDay = day;
+        this.class1Attended = this.class2Attended = this.class3Attended = false;
+        this.class1Checked = this.class2Checked = this.class3Checked = false;
+    }
 }
 // === AuditoriumScreen.java ===
 package com.imit.studentlife.screens;
@@ -1016,6 +1155,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.entities.PlayerAnimator;
 import com.imit.studentlife.managers.GameModel;
 import com.imit.studentlife.managers.Resource;
@@ -1035,10 +1175,10 @@ public class AuditoriumScreen extends BaseInteriorScreen {
     private Animation<TextureRegion> teacherAnimation;
     private float teacherStateTime = 0f;
 
-    private float playerX = 600f;
-    private float playerY = 100f;
+    // РЎРїР°РІРЅРёРј РёРіСЂРѕРєР° РІРѕР·Р»Рµ РІС‹С…РѕРґРЅРѕР№ РґРІРµСЂРё (СЃРїСЂР°РІР° Сѓ РІРµСЂС…РЅРµР№ СЃС‚РµРЅС‹, РєР°Рє РІ РјР°РіР°Р·РёРЅРµ)
+    private float playerX = 1100f;
+    private float playerY = 450f;
     private float playerSize = 128f;
-    private float speed = 100f;
 
     private float teacherX = 135f;
     private float teacherY = 435f;
@@ -1075,14 +1215,14 @@ public class AuditoriumScreen extends BaseInteriorScreen {
     private void setupColliders() {
         colliders.clear();
 
-        // Р’РµСЂС…РЅСЏСЏ СЃС‚РµРЅР° (РѕРїСѓС‰РµРЅР° СЂРѕРІРЅРѕ РґРѕ Р»РёРЅРёРё СЃС‚С‹РєР° СЃС‚РµРЅС‹ Рё РїРѕР»Р°)
+        // Р’РµСЂС…РЅСЏСЏ СЃС‚РµРЅР°
         colliders.add(new Rectangle(0, 518, 1280, 202));
 
-        // РЎС‚РѕР» РїСЂРµРїРѕРґР°РІР°С‚РµР»СЏ СЃРѕ СЃС‚СѓР»РѕРј СЃР»РµРІР° Рё СЃР°Рј РїСЂРµРїРѕРґР°РІР°С‚РµР»СЊ
+        // РЎС‚РѕР» РїСЂРµРїРѕРґР°РІР°С‚РµР»СЏ Рё СЃР°Рј РїСЂРµРїРѕРґР°РІР°С‚РµР»СЊ
         colliders.add(new Rectangle(35, 400, 100, 133));
         colliders.add(new Rectangle(140, 450, 48, 72));
 
-        // 12 СЃС‚СѓРґРµРЅС‡РµСЃРєРёС… РїР°СЂС‚ (4 СЃС‚РѕР»Р±С†Р° x 3 СЂСЏРґР°)
+        // 12 СЃС‚СѓРґРµРЅС‡РµСЃРєРёС… РїР°СЂС‚
         float[] colX = {167f, 422f, 682f, 907f};
         float[] rowY = {295f, 165f, 40f};
         float deskW = 82f;
@@ -1109,29 +1249,38 @@ public class AuditoriumScreen extends BaseInteriorScreen {
 
         float dx = 0f;
         float dy = 0f;
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += Player.INDOOR_SPEED * delta;
 
         float[] pos = {playerX, playerY};
         movePlayerWithCollisions(dx, dy, playerSize, playerSize, pos);
         playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
         playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
+        // 1. РџСЂРѕРІРµСЂСЏРµРј Р·РѕРЅС‹ РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёСЏ
+        boolean nearExitDoor = isPlayerInZone(playerX, playerY, playerSize, 1040f, 1240f, 440f, 530f);
+        boolean nearTeacher = Math.abs(playerX - teacherX) < 110f && Math.abs(playerY - teacherY) < 110f;
+        boolean nearDesk = isNearAnyDesk();
+
+        // 2. РћР±СЂР°Р±Р°С‚С‹РІР°РµРј РЅР°Р¶Р°С‚РёРµ E
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            if (Math.abs(playerX - teacherX) < 110f && Math.abs(playerY - teacherY) < 110f) {
+            if (nearExitDoor) {
+                game.setScreen(new GameScreen(game, model));
+                return;
+            } else if (nearTeacher) {
                 handleTeacherDialogue();
-            } else if (Math.abs(playerX - deskX) < 110f && Math.abs(playerY - deskY) < 110f) {
+            } else if (nearDesk) {
                 Resource r = model.player.getResource();
                 if (model.schedule.isClassTimeNow(model.gameTime)) {
                     model.schedule.markCurrentClassAttended(model.gameTime);
-                    r.study(20);
-                    r.setMood(r.getMood() - 5);
+                    r.study(2.5f); // Р‘С‹Р»Рѕ 6f
+                    r.setMood(r.getMood() - 3f);
                     model.gameTime.addHours(1.5f);
                     model.pushNotification("РћС‚СЃРёРґРµР» РїР°СЂСѓ РІ РєРѕСЂРїСѓСЃРµ в„–" + corpusNumber + "! Р—РЅР°РЅРёСЏ: " + (int) r.getKnowledge());
                 } else {
-                    r.study(10);
+                    r.study(0.8f); // Р‘С‹Р»Рѕ 3f
                     model.gameTime.addHours(1f);
                     model.pushNotification("РџРѕР·Р°РЅРёРјР°Р»СЃСЏ РІ Р°СѓРґРёС‚РѕСЂРёРё! Р—РЅР°РЅРёСЏ: " + (int) r.getKnowledge());
                 }
@@ -1147,7 +1296,21 @@ public class AuditoriumScreen extends BaseInteriorScreen {
         game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, playerSize, playerSize);
 
         game.font.draw(game.batch, teacherName, teacherX - 30, teacherY + 85);
-        game.font.draw(game.batch, "РљРѕСЂРїСѓСЃ в„– " + corpusNumber + " | E - РїРѕРіРѕРІРѕСЂРёС‚СЊ / СѓС‡РёС‚СЊСЃСЏ | ESC - РІС‹Р№С‚Рё РЅР° СѓР»РёС†Сѓ", 20, 40);
+
+        // 3. Р”РёРЅР°РјРёС‡РµСЃРєР°СЏ РїРѕРґСЃРєР°Р·РєР° РІРЅРёР·Сѓ СЌРєСЂР°РЅР°
+        String hint;
+        if (nearExitDoor) {
+            hint = "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІС‹Р№С‚Рё";
+        } else if (nearTeacher) {
+            hint = "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РїРѕРіРѕРІРѕСЂРёС‚СЊ СЃ РїСЂРµРїРѕРґР°РІР°С‚РµР»РµРј";
+        } else if (nearDesk) {
+            hint = model.schedule.isClassTimeNow(model.gameTime)
+                ? "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РѕС‚СЃРёРґРµС‚СЊ РїР°СЂСѓ"
+                : "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РїРѕР·Р°РЅРёРјР°С‚СЊСЃСЏ СЃР°РјРѕСЃС‚РѕСЏС‚РµР»СЊРЅРѕ";
+        } else {
+            hint = "РљРѕСЂРїСѓСЃ в„– " + corpusNumber + " (РїРѕРґРѕР№РґРёС‚Рµ Рє РїР°СЂС‚Рµ РёР»Рё РїСЂРµРїРѕРґР°РІР°С‚РµР»СЋ)";
+        }
+        game.font.draw(game.batch, hint, 20, 40);
         game.batch.end();
 
         if (showDebugColliders) {
@@ -1165,6 +1328,27 @@ public class AuditoriumScreen extends BaseInteriorScreen {
 
             debugRenderer.end();
         }
+    }
+
+    private boolean isNearAnyDesk() {
+        float footX = playerX + playerSize / 2f;
+        float footY = playerY + 8f;
+
+        float[] colX = {167f, 422f, 682f, 907f};
+        float[] rowY = {295f, 165f, 40f};
+        float deskW = 82f;
+        float deskH = 74f;
+
+        for (float x : colX) {
+            for (float y : rowY) {
+                // Р Р°СЃС€РёСЂСЏРµРј Р·РѕРЅСѓ РЅР° 35 РїРёРєСЃРµР»РµР№ РІРѕРєСЂСѓРі РєР°Р¶РґРѕР№ РїР°СЂС‚С‹
+                if (footX >= x - 35f && footX <= x + deskW + 35f &&
+                    footY >= y - 35f && footY <= y + deskH + 35f) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void handleTeacherDialogue() {
@@ -1215,6 +1399,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.imit.studentlife.StudentLifeGame;
 import com.imit.studentlife.managers.ExamManager;
 import com.imit.studentlife.managers.GameModel;
+import com.imit.studentlife.managers.SaveManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -1234,26 +1419,35 @@ public abstract class BaseInteriorScreen implements Screen {
     @Override
     public final void render(float delta) {
         model.updateInside(delta);
+
         if (model.isExpelled) {
-            game.setScreen(new EndGameScreen(game, false));
+            game.setScreen(new EndGameScreen(game, false, model.expulsionReason));
             return;
         }
 
         if (ExamManager.isExamDay(model.gameTime)) {
             boolean passed = ExamManager.takeExam(model);
-            game.setScreen(new EndGameScreen(game, passed));
+            game.setScreen(new EndGameScreen(game, passed, model.expulsionReason));
             return;
         }
 
         if (model.justFainted) {
             model.justFainted = false;
-            game.setScreen(new GameScreen(game, model));
+            game.setScreen(new DormRoomScreen(game, model, 65f, 210f));
             return;
         }
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            onEscapePressed();
-            return;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F5)) {
+            SaveManager.saveGame(model);
+            model.pushNotification("РРіСЂР° СЃРѕС…СЂР°РЅРµРЅР°!");
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) {
+            if (SaveManager.loadGame(model)) {
+                model.pushNotification("РЎРѕС…СЂР°РЅРµРЅРёРµ Р·Р°РіСЂСѓР¶РµРЅРѕ!");
+                game.setScreen(new GameScreen(game, model));
+                return;
+            }
         }
 
         renderInterior(delta);
@@ -1265,8 +1459,10 @@ public abstract class BaseInteriorScreen implements Screen {
 
     protected abstract void renderInterior(float delta);
 
-    protected void onEscapePressed() {
-        game.setScreen(new GameScreen(game, model));
+    protected boolean isPlayerInZone(float playerX, float playerY, float playerSize, float minX, float maxX, float minY, float maxY) {
+        float footX = playerX + playerSize / 2f;
+        float footY = playerY + 8f;
+        return footX >= minX && footX <= maxX && footY >= minY && footY <= maxY;
     }
 
     protected boolean hitsCollider(Rectangle rect) {
@@ -1319,6 +1515,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.entities.PlayerAnimator;
 import com.imit.studentlife.managers.GameModel;
 import com.imit.studentlife.managers.Resource;
@@ -1333,7 +1530,9 @@ public class BuildingScreen extends BaseInteriorScreen {
     private float playerX = 1070f;
     private float playerY = 300f;
     private float playerSize = 128f;
-    private float speed = 100f;
+
+    // Р¤Р»Р°Рі РѕС‚РєСЂС‹С‚РѕРіРѕ РјРµРЅСЋ РІ СЃС‚РѕР»РѕРІРѕР№
+    private boolean isCanteenMenuOpen = false;
 
     public BuildingScreen(StudentLifeGame game, GameModel model, String buildingType) {
         super(game, model);
@@ -1356,138 +1555,110 @@ public class BuildingScreen extends BaseInteriorScreen {
             playerY = 475f;
         } else {
             bgFile = "osu_main_bg.jpeg";
-            playerX = 1120;
-            playerY = 475;
+            playerX = 1120f;
+            playerY = 475f;
         }
         bgTexture = new Texture(bgFile);
 
         setupColliders();
     }
 
-
     private void setupColliders() {
         colliders.clear();
 
         if ("shop".equals(buildingType)) {
-            // 1. Р’РµСЂС…РЅСЏСЏ СЃС‚РµРЅР°
             colliders.add(new Rectangle(0, 515, 1280, 205));
-
-            // 1.1 РҐРѕР»РѕРґРёР»СЊРЅРёРєРё, РІРёС‚СЂРёРЅР° СЃ РјРѕСЂРѕР¶РµРЅС‹Рј Рё РїРѕР»РєР° СЃ С…Р»РµР±РѕРј Сѓ РІРµСЂС…РЅРµР№ СЃС‚РµРЅС‹
             colliders.add(new Rectangle(385, 480, 355, 65));
-
-            // 2. РљР°СЃСЃР° СЃ Р»РµРІРѕР№ РєРѕСЂР·РёРЅРєРѕР№ + РѕС‚РґРµР»СЊРЅР°СЏ РєРѕСЂР·РёРЅРєР° РїСЂР°РІРµРµ РєР°СЃСЃС‹
             colliders.add(new Rectangle(870, 420, 180, 80));
             colliders.add(new Rectangle(825, 415, 270, 52));
-
-            // 3. Р›РµРІС‹Р№ РІРµСЂС…РЅРёР№ СЃС‚РµР»Р»Р°Р¶
             colliders.add(new Rectangle(115, 445, 190, 92));
-
-            // 4. Р›РµРІС‹Р№ РІРµСЂС‚РёРєР°Р»СЊРЅС‹Р№ СЃС‚РµР»Р»Р°Р¶ Сѓ РєСЂР°СЏ СЌРєСЂР°РЅР°
             colliders.add(new Rectangle(0, 15, 55, 225));
-
-            // 5. РЎСЂРµРґРЅРёР№ Р»РµРІС‹Р№ СЃС‚РµР»Р»Р°Р¶
             colliders.add(new Rectangle(100, 290, 245, 96));
-
-            // 6. Р¦РµРЅС‚СЂР°Р»СЊРЅС‹Р№ РІРµСЂС…РЅРёР№ СЃС‚РµР»Р»Р°Р¶
             colliders.add(new Rectangle(450, 300, 245, 92));
-
-            // 7. Р¦РµРЅС‚СЂР°Р»СЊРЅС‹Р№ СЃСЂРµРґРЅРёР№ СЃС‚РµР»Р»Р°Р¶
             colliders.add(new Rectangle(492, 165, 188, 92));
-
-            // 8. Р¦РµРЅС‚СЂР°Р»СЊРЅС‹Р№ РЅРёР¶РЅРёР№ СЃС‚РµР»Р»Р°Р¶ + СѓР·РєР°СЏ РїРѕР»РѕС‡РєР° СЃР»РµРІР° РѕС‚ РЅРµРіРѕ
             colliders.add(new Rectangle(492, 40, 188, 92));
             colliders.add(new Rectangle(448, 40, 40, 72));
-
-            // 9. РџСЂР°РІС‹Р№ СЃСЂРµРґРЅРёР№ СЃС‚РµР»Р»Р°Р¶
             colliders.add(new Rectangle(795, 165, 190, 92));
-
-            // 10. РџСЂР°РІС‹Р№ РЅРёР¶РЅРёР№ СЃС‚РµР»Р»Р°Р¶ + РєРѕСЂР·РёРЅРєР° СЃРїСЂР°РІР° РѕС‚ РЅРµРіРѕ
             colliders.add(new Rectangle(795, 40, 190, 92));
             colliders.add(new Rectangle(986, 40, 40, 48));
-
-            // 11. РЇС‰РёРєРё СЃ С„СЂСѓРєС‚Р°РјРё Рё РѕРІРѕС‰Р°РјРё СЃР»РµРІР° СЃРЅРёР·Сѓ
             colliders.add(new Rectangle(160, 165, 130, 60));
             colliders.add(new Rectangle(160, 40, 130, 60));
-
-            // 12. РўРµР»РµР¶РєРё, РЅРёР¶РЅРёРµ СѓСЂРЅС‹ Рё РІРµСЂС…РЅСЏСЏ СѓСЂРЅР° Сѓ РїСЂР°РІРѕРіРѕ РєСЂР°СЏ
             colliders.add(new Rectangle(1135, 160, 145, 115));
             colliders.add(new Rectangle(1210, 132, 98, 60));
             colliders.add(new Rectangle(1235, 278, 45, 55));
 
         } else if ("canteen".equals(buildingType) || "food".equals(buildingType)) {
-            // 1. Р’РµСЂС…РЅСЏСЏ СЃС‚РµРЅР° (РѕРєРЅР°, РІС…РѕРґРЅР°СЏ РґРІРµСЂСЊ)
             colliders.add(new Rectangle(0, 505, 1280, 215));
-
-            // 2. Р›РёРЅРёСЏ СЂР°Р·РґР°С‡Рё РµРґС‹ Рё РєР°СЃСЃР°
             colliders.add(new Rectangle(58, 415, 840, 95));
-
-            // 3. Р›РµРІС‹Р№ СѓРіРѕР»: РєСѓР»РµСЂ, С‚СѓРјР±Р° СЃ РјРёРєСЂРѕРІРѕР»РЅРѕРІРєРѕР№ Рё РЅРёР¶РЅСЏСЏ СЃС‚РѕР№РєР° СЃ СЃРѕСѓСЃР°РјРё
             colliders.add(new Rectangle(0, 77, 45, 165));
             colliders.add(new Rectangle(0, 15, 290, 62));
-
-            // 4. Р’РµСЂС…РЅРёР№ СЂСЏРґ СЃС‚РѕР»РѕРІ (СЃР»РµРІР° РЅР°РїСЂР°РІРѕ)
-            colliders.add(new Rectangle(126, 275, 153, 85)); // 1-Р№ СЃС‚РѕР»Р±РµС† (РІРµСЂС…)
-            colliders.add(new Rectangle(382, 275, 153, 85)); // 2-Р№ СЃС‚РѕР»Р±РµС† (РІРµСЂС…)
-            colliders.add(new Rectangle(612, 275, 180, 85)); // 3-Р№ СЃС‚РѕР»Р±РµС† (РІРµСЂС…, С€РёСЂРѕРєРёР№)
-            colliders.add(new Rectangle(870, 275, 150, 85)); // 4-Р№ СЃС‚РѕР»Р±РµС† (РІРµСЂС…, СЃРѕ СЃС‚СѓР»СЊСЏРјРё)
-
-            // 5. РЎСЂРµРґРЅРёР№ СЂСЏРґ СЃС‚РѕР»РѕРІ (СЃР»РµРІР° РЅР°РїСЂР°РІРѕ)
-            colliders.add(new Rectangle(126, 149, 148, 85)); // 1-Р№ СЃС‚РѕР»Р±РµС† (СЃРµСЂРµРґРёРЅР°)
-            colliders.add(new Rectangle(382, 149, 148, 85)); // 2-Р№ СЃС‚РѕР»Р±РµС† (СЃРµСЂРµРґРёРЅР°)
-            colliders.add(new Rectangle(612, 149, 180, 85)); // 3-Р№ СЃС‚РѕР»Р±РµС† (СЃРµСЂРµРґРёРЅР°, С€РёСЂРѕРєРёР№)
-            colliders.add(new Rectangle(900, 149, 85, 85)); // 4-Р№ СЃС‚РѕР»Р±РµС† (СЃРµСЂРµРґРёРЅР°, СЃРѕ СЃС‚СѓР»СЊСЏРјРё)
-
-            // 6. РќРёР¶РЅРёР№ СЂСЏРґ СЃС‚РѕР»РѕРІ (СЃР»РµРІР° РЅР°РїСЂР°РІРѕ)
-            colliders.add(new Rectangle(126, 22, 148, 75));  // 1-Р№ СЃС‚РѕР»Р±РµС† (РЅРёР·)
-            colliders.add(new Rectangle(382, 22, 148, 88));  // 2-Р№ СЃС‚РѕР»Р±РµС† (РЅРёР·)
-            colliders.add(new Rectangle(612, 22, 180, 88));  // 3-Р№ СЃС‚РѕР»Р±РµС† (РЅРёР·, С€РёСЂРѕРєРёР№)
-            colliders.add(new Rectangle(870, 22, 145, 88));  // 4-Р№ СЃС‚РѕР»Р±РµС† (РЅРёР·, СЃРѕ СЃС‚СѓР»СЊСЏРјРё)
-
-            // 7. РЎС‚РµР»Р»Р°Р¶ "РџСЂРёС‘Рј РїРѕСЃСѓРґС‹ / РїРѕРґРЅРѕСЃС‹" Рё РґРІРµ СѓСЂРЅС‹ СЃРїСЂР°РІР°
+            colliders.add(new Rectangle(126, 275, 153, 85));
+            colliders.add(new Rectangle(382, 275, 153, 85));
+            colliders.add(new Rectangle(612, 275, 180, 85));
+            colliders.add(new Rectangle(870, 275, 150, 85));
+            colliders.add(new Rectangle(126, 149, 148, 85));
+            colliders.add(new Rectangle(382, 149, 148, 85));
+            colliders.add(new Rectangle(612, 149, 180, 85));
+            colliders.add(new Rectangle(900, 149, 85, 85));
+            colliders.add(new Rectangle(126, 22, 148, 75));
+            colliders.add(new Rectangle(382, 22, 148, 88));
+            colliders.add(new Rectangle(612, 22, 180, 88));
+            colliders.add(new Rectangle(870, 22, 145, 88));
             colliders.add(new Rectangle(1092, 248, 102, 114));
             colliders.add(new Rectangle(1202, 248, 78, 54));
-
-            // 8. Р’РµРґСЂРѕ СЃРѕ С€РІР°Р±СЂРѕР№ РІ РїСЂР°РІРѕРј РЅРёР¶РЅРµРј СѓРіР»Сѓ
             colliders.add(new Rectangle(1215, 35, 65, 85));
 
         } else {
-        // Р‘РёР±Р»РёРѕС‚РµРєР° / Р“Р»Р°РІРЅС‹Р№ РєРѕСЂРїСѓСЃ (osu_main_bg.jpeg)
-        // 1. Р’РµСЂС…РЅСЏСЏ СЃС‚РµРЅР° (РѕРєРЅР°, РґРІРµСЂСЊ) вЂ” РѕСЃС‚Р°РІР»РµРЅР° РєР°Рє РµСЃС‚СЊ
-        colliders.add(new Rectangle(0, 515, 1280, 205));
-
-        // 2. Р’РµСЂС…РЅРёР№ СЂСЏРґ С€РєР°С„РѕРІ Сѓ СЃС‚РµРЅС‹ (3 РѕС‚РґРµР»СЊРЅС‹С… Р±Р»РѕРєР° РїРѕ РєРѕРЅС‚СѓСЂР°Рј)
-        colliders.add(new Rectangle(32, 482, 362, 55));   // Р›РµРІС‹Рµ С€РєР°С„С‹ + "Р“Р°Р·РµС‚С‹/Р¶СѓСЂРЅР°Р»С‹"
-        colliders.add(new Rectangle(410, 482, 190, 55));  // "Р’С‹РґР°С‡Р° РєРЅРёРі"
-        colliders.add(new Rectangle(632, 482, 178, 55));  // "РќРѕРІРёРЅРєРё" + РєР°СЂС‚РѕС‚РµРєР°
-
-        // 3. РЎС‚РѕР№РєР° Р±РёР±Р»РёРѕС‚РµРєР°СЂСЏ Рё С‚РµР»РµР¶РєР° СЃ РєРЅРёРіР°РјРё СЃРїСЂР°РІР° СЃРІРµСЂС…Сѓ
-        colliders.add(new Rectangle(815, 410, 215, 110)); // РЎС‚РѕР№РєР° Р±РёР±Р»РёРѕС‚РµРєР°СЂСЏ
-        colliders.add(new Rectangle(1015, 412, 90, 75));  // РўРµР»РµР¶РєР° СЃ РєРЅРёРіР°РјРё
-
-        // 4. РљРЅРёР¶РЅС‹Рµ СЃС‚РµР»Р»Р°Р¶Рё РІ Р»РµРІРѕР№ С‡Р°СЃС‚Рё Р·Р°Р»Р°
-        colliders.add(new Rectangle(95, 330, 195, 115));  // "РҐСѓРґРѕР¶РµСЃС‚РІРµРЅРЅР°СЏ"
-        colliders.add(new Rectangle(355, 330, 190, 115)); // "РќР°СѓС‡РЅР°СЏ"
-        colliders.add(new Rectangle(95, 197, 195, 115));  // "РСЃС‚РѕСЂРёСЏ"
-        colliders.add(new Rectangle(355, 197, 190, 115)); // "РЎР»РѕРІР°СЂРё"
-
-        // 5. РљРЅРёР¶РЅС‹Рµ СЃС‚РµР»Р»Р°Р¶Рё Сѓ РїСЂР°РІРѕРіРѕ РєСЂР°СЏ СЌРєСЂР°РЅР°
-        colliders.add(new Rectangle(1085, 225, 195, 140)); // Р’РµСЂС…РЅРёР№ РїСЂР°РІС‹Р№ СЃС‚РµР»Р»Р°Р¶
-
-        // 6. Р›РµРІС‹Р№ РЅРёР¶РЅРёР№ СѓРіРѕР»: С€РєР°С„С‡РёРє, РєСЂРµСЃР»Рѕ, СЃС‚РѕР»РёРє Рё С†РІРµС‚РѕРє
-        colliders.add(new Rectangle(48, 12, 210, 125));   // РљСЂРµСЃР»Рѕ, СЃС‚РѕР»РёРє Рё СЂР°СЃС‚РµРЅРёРµ
-
-        // 7. Р§РёС‚Р°Р»СЊРЅС‹Рµ СЃС‚РѕР»С‹ СЃРѕ СЃС‚СѓР»СЊСЏРјРё (6 СЃС‚РѕР»РѕРІ РїРѕ РѕС‚РґРµР»СЊРЅРѕСЃС‚Рё)
-        colliders.add(new Rectangle(635, 200, 135, 92));  // Р’РµСЂС…РЅРёР№ Р»РµРІС‹Р№ С‡РёС‚Р°Р»СЊРЅС‹Р№ СЃС‚РѕР»
-        colliders.add(new Rectangle(862, 200, 135, 92));  // Р’РµСЂС…РЅРёР№ РїСЂР°РІС‹Р№ С‡РёС‚Р°Р»СЊРЅС‹Р№ СЃС‚РѕР»
-        colliders.add(new Rectangle(378, 35, 160, 92));   // РќРёР¶РЅРёР№ Р»РµРІС‹Р№ С‡РёС‚Р°Р»СЊРЅС‹Р№ СЃС‚РѕР»
-        colliders.add(new Rectangle(635, 35, 135, 92));   // РќРёР¶РЅРёР№ С†РµРЅС‚СЂР°Р»СЊРЅС‹Р№ С‡РёС‚Р°Р»СЊРЅС‹Р№ СЃС‚РѕР»
-        colliders.add(new Rectangle(862, 35, 135, 92));   // РќРёР¶РЅРёР№ РїСЂР°РІС‹Р№ С‡РёС‚Р°Р»СЊРЅС‹Р№ СЃС‚РѕР»
-        colliders.add(new Rectangle(1085, 35, 135, 92));  // РљСЂР°Р№РЅРёР№ РЅРёР¶РЅРёР№ РїСЂР°РІС‹Р№ СЃС‚РѕР»
+            colliders.add(new Rectangle(0, 515, 1280, 205));
+            colliders.add(new Rectangle(32, 482, 362, 55));
+            colliders.add(new Rectangle(410, 482, 190, 55));
+            colliders.add(new Rectangle(632, 482, 178, 55));
+            colliders.add(new Rectangle(815, 410, 215, 110));
+            colliders.add(new Rectangle(1015, 412, 90, 75));
+            colliders.add(new Rectangle(95, 330, 195, 115));
+            colliders.add(new Rectangle(355, 330, 190, 115));
+            colliders.add(new Rectangle(95, 197, 195, 115));
+            colliders.add(new Rectangle(355, 197, 190, 115));
+            colliders.add(new Rectangle(1085, 225, 195, 140));
+            colliders.add(new Rectangle(48, 12, 210, 125));
+            colliders.add(new Rectangle(635, 200, 135, 92));
+            colliders.add(new Rectangle(862, 200, 135, 92));
+            colliders.add(new Rectangle(378, 35, 160, 92));
+            colliders.add(new Rectangle(635, 35, 135, 92));
+            colliders.add(new Rectangle(862, 35, 135, 92));
+            colliders.add(new Rectangle(1085, 35, 135, 92));
+        }
     }
 
-}
+    // РћРїСЂРµРґРµР»СЏРµРј, Сѓ РєР°РєРѕРіРѕ РїСЂРёР»Р°РІРєР° РІ РјР°РіР°Р·РёРЅРµ СЃС‚РѕРёС‚ РёРіСЂРѕРє
+    private boolean isNearExitDoor() {
+        return isPlayerInZone(playerX, playerY, playerSize, 1040f, 1240f, 440f, 530f);
+    }
 
 
+    private String getShopZone() {
+        if (isPlayerInZone(playerX, playerY, playerSize, 355f, 525f, 435f, 505f)) {
+            return "fridge";  // Р”РІР° С…РѕР»РѕРґРёР»СЊРЅРёРєР° СЃРІРµСЂС…Сѓ (СЌРЅРµСЂРіРµС‚РёРє)
+        }
+        if (isPlayerInZone(playerX, playerY, playerSize, 635f, 765f, 435f, 505f)) {
+            return "bread";   // РЎС‚РµР»Р»Р°Р¶ СЃ С…Р»РµР±РѕРј РїРѕРґ РЅР°РґРїРёСЃСЊСЋ РџР РћР”РЈРљРўР« (Р±СѓР»РѕС‡РєР°)
+        }
+        if (isPlayerInZone(playerX, playerY, playerSize, 815f, 1065f, 365f, 445f)) {
+            return "cashier"; // РЎС‚РѕР№РєР° РєР°СЃСЃС‹ РїРѕРґ РЅР°РґРїРёСЃСЊСЋ РљРђРЎРЎРђ (Р±Р°С‚РѕРЅС‡РёРє)
+        }
+        if (isPlayerInZone(playerX, playerY, playerSize, 445f, 700f, 255f, 415f)) {
+            return "shelf";   // Р¦РµРЅС‚СЂР°Р»СЊРЅС‹Р№ СЃС‚РµР»Р»Р°Р¶ (СЃСЌРЅРґРІРёС‡)
+        }
+        return "none";
+    }
+
+
+    // РџСЂРѕРІРµСЂСЏРµРј, СЃС‚РѕРёС‚ Р»Рё РёРіСЂРѕРє Сѓ РєР°СЃСЃС‹/СЂР°Р·РґР°С‡Рё РІ СЃС‚РѕР»РѕРІРѕР№
+    private boolean isNearCanteenCounter() {
+        float cx = playerX + playerSize / 2f;
+        float cy = playerY + 16f;
+        return cx >= 50f && cx <= 920f && cy >= 340f;
+    }
 
     @Override
     protected void renderInterior(float delta) {
@@ -1502,100 +1673,219 @@ public class BuildingScreen extends BaseInteriorScreen {
 
         float dx = 0f;
         float dy = 0f;
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += Player.INDOOR_SPEED * delta;
 
         float[] pos = {playerX, playerY};
         movePlayerWithCollisions(dx, dy, playerSize, playerSize, pos);
         playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
         playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
+        // Р•СЃР»Рё РѕС‚РѕС€Р»Рё РѕС‚ РєР°СЃСЃС‹ РІ СЃС‚РѕР»РѕРІРѕР№ вЂ” Р·Р°РєСЂС‹РІР°РµРј РјРµРЅСЋ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё
+        if (isCanteenMenuOpen && !isNearCanteenCounter()) {
+            isCanteenMenuOpen = false;
+        }
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            if (isNearExitDoor()) {
+                isCanteenMenuOpen = false;
+                game.setScreen(new GameScreen(game, model));
+                return;
+            }
             handleBuildingAction();
         }
 
+        // Р’С‹Р±РѕСЂ Р±Р»СЋРґР° С†РёС„СЂР°РјРё 1..7, РєРѕРіРґР° РѕС‚РєСЂС‹С‚Рѕ РјРµРЅСЋ СЃС‚РѕР»РѕРІРѕР№
+        if (isCanteenMenuOpen) {
+            handleCanteenMenuInput();
+        }
+
+        // РџРѕРґСЂР°Р±РѕС‚РєР° РІ РјР°РіР°Р·РёРЅРµ РЅР° РєР»Р°РІРёС€Сѓ R
         if ("shop".equals(buildingType) && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             Resource r = model.player.getResource();
-            r.setMoney(r.getMoney() + 600);
-            r.setSleep(Math.max(0, r.getSleep() - 20));
-            r.setHunger(Math.max(0, r.getHunger() - 15));
-            model.gameTime.addHours(3f);
-            model.pushNotification("РћС‚СЂР°Р±РѕС‚Р°Р» СЃРјРµРЅСѓ РІ РјР°РіР°Р·РёРЅРµ! +600 СЂСѓР±. (+3С‡)");
+            int hour = model.gameTime.getHour();
+
+            if (hour < 8 || hour >= 22) {
+                model.pushNotification("РЎРјРµРЅР° Р·Р°РєРѕРЅС‡РµРЅР°! РњР°РіР°Р·РёРЅ Р·Р°РєСЂС‹РІР°РµС‚СЃСЏ РЅР° РЅРѕС‡СЊ (СЂР°Р±РѕС‚Р°РµС‚ РґРѕ 22:00).");
+            } else if (r.getHunger() <= 15f || r.getSleep() <= 20f) {
+                model.pushNotification("РЎР»РёС€РєРѕРј СѓСЃС‚Р°Р» РёР»Рё РіРѕР»РѕРґРµРЅ РґР»СЏ СЂР°Р±РѕС‚С‹!");
+            } else {
+                r.setMoney(r.getMoney() + 600);
+                r.setSleep(Math.max(0, r.getSleep() - 20));
+                r.setHunger(Math.max(0, r.getHunger() - 15));
+                r.setMood(Math.max(0, r.getMood() - 10));
+                model.gameTime.addHours(3f);
+                model.pushNotification("РћС‚СЂР°Р±РѕС‚Р°Р» СЃРјРµРЅСѓ РІ РјР°РіР°Р·РёРЅРµ! +600 СЂСѓР±. (+3С‡, РќР°СЃС‚СЂРѕРµРЅРёРµ -10)");
+            }
         }
 
         game.batch.setProjectionMatrix(game.camera.combined);
         game.batch.begin();
-
         game.batch.draw(bgTexture, 0, 0, 1280, 720);
         game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, playerSize, playerSize);
         game.font.draw(game.batch, getHintText(), 20, 40);
-
         game.batch.end();
+
+        // РћС‚СЂРёСЃРѕРІРєР° РІСЃРїР»С‹РІР°СЋС‰РµРіРѕ РѕРєРЅР° РјРµРЅСЋ РІ СЃС‚РѕР»РѕРІРѕР№
+        if (isCanteenMenuOpen) {
+            renderCanteenMenu();
+        }
 
         if (showDebugColliders) {
             debugRenderer.setProjectionMatrix(game.camera.combined);
             debugRenderer.begin(ShapeRenderer.ShapeType.Line);
-
             debugRenderer.setColor(Color.RED);
             for (Rectangle rect : colliders) {
                 debugRenderer.rect(rect.x, rect.y, rect.width, rect.height);
             }
-
             debugRenderer.setColor(Color.GREEN);
             Rectangle footRect = getPlayerFootRect(playerX, playerY, playerSize, playerSize);
             debugRenderer.rect(footRect.x, footRect.y, footRect.width, footRect.height);
-
             debugRenderer.end();
         }
     }
 
     private String getHintText() {
         if ("shop".equals(buildingType)) {
-            return "РњР°РіР°Р·РёРЅ | E - РєСѓРїРёС‚СЊ СЌРЅРµСЂРіРµС‚РёРє (120 СЂСѓР±.) | R - РїРѕРґСЂР°Р±РѕС‚РєР° (+600 СЂСѓР±., 3С‡) | ESC - РІС‹Р№С‚Рё";
+            String zone = getShopZone();
+            switch (zone) {case "fridge":
+                return "РҐРѕР»РѕРґРёР»СЊРЅРёРє | [E] РљСѓРїРёС‚СЊ СЌРЅРµСЂРіРµС‚РёРє (120 СЂСѓР±.: РЎРѕРЅ +10, РќР°СЃС‚СЂРѕРµРЅРёРµ +15) | [R] РџРѕРґСЂР°Р±РѕС‚РєР°";
+                case "bread":
+                    return "РџРѕР»РєР° СЃ С…Р»РµР±РѕРј | [E] РљСѓРїРёС‚СЊ Р±СѓР»РѕС‡РєСѓ (50 СЂСѓР±.: РЎС‹С‚РѕСЃС‚СЊ +10, РќР°СЃС‚СЂРѕРµРЅРёРµ +5) | [R] РџРѕРґСЂР°Р±РѕС‚РєР°";
+                case "cashier":
+                    return "РљР°СЃСЃР° | [E] РљСѓРїРёС‚СЊ С€РѕРєРѕР»Р°РґРЅС‹Р№ Р±Р°С‚РѕРЅС‡РёРє (80 СЂСѓР±.: РЎС‹С‚РѕСЃС‚СЊ +5, РќР°СЃС‚СЂРѕРµРЅРёРµ +15) | [R] РџРѕРґСЂР°Р±РѕС‚РєР°";
+                case "shelf":
+                    return "РЎС‚РµР»Р»Р°Р¶ | [E] РљСѓРїРёС‚СЊ СЃСЌРЅРґРІРёС‡ (110 СЂСѓР±.: РЎС‹С‚РѕСЃС‚СЊ +20, РќР°СЃС‚СЂРѕРµРЅРёРµ +10) | [R] РџРѕРґСЂР°Р±РѕС‚РєР°";
+                default:
+                    return "РњР°РіР°Р·РёРЅ (РїРѕРґРѕР№РґРёС‚Рµ Рє С…РѕР»РѕРґРёР»СЊРЅРёРєСѓ, РїРѕР»РєРµ СЃ С…Р»РµР±РѕРј, СЃС‚РµР»Р»Р°Р¶Сѓ РёР»Рё РєР°СЃСЃРµ) | [R] РџРѕРґСЂР°Р±РѕС‚РєР° (+600 СЂСѓР±.)";
+            }
         } else if ("canteen".equals(buildingType) || "food".equals(buildingType)) {
-            return "РЎС‚РѕР»РѕРІР°СЏ | E - РїРѕРѕР±РµРґР°С‚СЊ (150 СЂСѓР±.) | ESC - РІС‹Р№С‚Рё";
+            if (isNearCanteenCounter()) {
+                return isCanteenMenuOpen
+                    ? "РЎС‚РѕР»РѕРІР°СЏ | РќР°Р¶РјРёС‚Рµ [1-7] РґР»СЏ РІС‹Р±РѕСЂР° Р±Р»СЋРґР° | [E] Р—Р°РєСЂС‹С‚СЊ РјРµРЅСЋ"
+                    : "РљР°СЃСЃР° СЃС‚РѕР»РѕРІРѕР№ | [E] РћС‚РєСЂС‹С‚СЊ РјРµРЅСЋ РѕР±РµРґРѕРІ";
+            }
+            return "РЎС‚РѕР»РѕРІР°СЏ (РїРѕРґРѕР№РґРёС‚Рµ Рє Р»РёРЅРёРё СЂР°Р·РґР°С‡Рё / РєР°СЃСЃРµ)";
         } else {
-            return "Р“Р»Р°РІРЅС‹Р№ РєРѕСЂРїСѓСЃ | E - СѓС‡РёС‚СЊСЃСЏ / СЃС…РѕРґРёС‚СЊ РЅР° Р»РµРєС†РёСЋ | ESC - РІС‹Р№С‚Рё";
+            return "Р“Р»Р°РІРЅС‹Р№ РєРѕСЂРїСѓСЃ | [E] РЈС‡РёС‚СЊСЃСЏ / СЃС…РѕРґРёС‚СЊ РЅР° Р»РµРєС†РёСЋ";
         }
     }
-
     private void handleBuildingAction() {
         Resource r = model.player.getResource();
         if ("shop".equals(buildingType)) {
-            if (r.getMoney() >= 120) {
-                r.setMoney(r.getMoney() - 120);
-                r.setSleep(Math.min(100, r.getSleep() + 25));
-                r.setMood(Math.min(100, r.getMood() + 5));
-                model.pushNotification("Р’С‹РїРёР» СЌРЅРµСЂРіРµС‚РёРє! Р‘РѕРґСЂРѕСЃС‚СЊ +25 (-120 СЂСѓР±.)");
-            } else {
-                model.pushNotification("РќРµ С…РІР°С‚Р°РµС‚ РґРµРЅРµРі РЅР° СЌРЅРµСЂРіРµС‚РёРє (РЅСѓР¶РЅРѕ 120 СЂСѓР±.)");
+            String zone = getShopZone();
+            switch (zone) {
+                case "fridge":
+                    buyShopItem(r, "СЌРЅРµСЂРіРµС‚РёРє", 120f, 0f, 10f, 15f);
+                    break;
+                case "bread":
+                    buyShopItem(r, "Р±СѓР»РѕС‡РєСѓ", 50f, 10f, 0f, 5f);
+                    break;
+                case "cashier":
+                    buyShopItem(r, "С€РѕРєРѕР»Р°РґРЅС‹Р№ Р±Р°С‚РѕРЅС‡РёРє", 80f, 5f, 0f, 15f);
+                    break;
+                case "shelf":
+                    buyShopItem(r, "СЃСЌРЅРґРІРёС‡", 110f, 20f, 0f, 10f);
+                    break;
+                default:
+                    model.pushNotification("РџРѕРґРѕР№РґРёС‚Рµ Рє С…РѕР»РѕРґРёР»СЊРЅРёРєСѓ, РїРѕР»РєРµ СЃ С…Р»РµР±РѕРј, СЃС‚РµР»Р»Р°Р¶Сѓ РёР»Рё РєР°СЃСЃРµ!");
+                    break;
             }
         } else if ("canteen".equals(buildingType) || "food".equals(buildingType)) {
-            if (r.getMoney() >= 150) {
-                r.setMoney(r.getMoney() - 150);
-                r.setHunger(Math.min(100, r.getHunger() + 45));
-                r.setMood(Math.min(100, r.getMood() + 10));
-                model.gameTime.addHours(0.5f);
-                model.pushNotification("Р’РєСѓСЃРЅРѕ РїРѕРѕР±РµРґР°Р»! РЎС‹С‚РѕСЃС‚СЊ +45 (-150 СЂСѓР±.)");
+            if (isNearCanteenCounter()) {
+                isCanteenMenuOpen = !isCanteenMenuOpen;
             } else {
-                model.pushNotification("РќРµ С…РІР°С‚Р°РµС‚ РґРµРЅРµРі РЅР° РѕР±РµРґ (РЅСѓР¶РЅРѕ 150 СЂСѓР±.)");
+                model.pushNotification("РџРѕРґРѕР№РґРёС‚Рµ Р±Р»РёР¶Рµ Рє СЂР°Р·РґР°С‡Рµ Рё РєР°СЃСЃРµ!");
             }
         } else {
             if (model.schedule.isClassTimeNow(model.gameTime)) {
                 model.schedule.markCurrentClassAttended(model.gameTime);
-                r.study(20);
+                r.study(2.5f); // Р‘С‹Р»Рѕ 6f
+                r.setMood(r.getMood() - 3f);
                 model.gameTime.addHours(1.5f);
                 model.pushNotification("РЎС…РѕРґРёР» РЅР° Р»РµРєС†РёСЋ РІ РіР»Р°РІРЅРѕРј РєРѕСЂРїСѓСЃРµ! Р—РЅР°РЅРёСЏ: " + (int) r.getKnowledge());
             } else {
-                r.study(12);
+                r.study(0.8f); // Р‘С‹Р»Рѕ 3f
                 model.gameTime.addHours(1f);
                 model.pushNotification("РџРѕР·Р°РЅРёРјР°Р»СЃСЏ РІ С‡РёС‚Р°Р»СЊРЅРѕРј Р·Р°Р»Рµ! Р—РЅР°РЅРёСЏ: " + (int) r.getKnowledge());
             }
         }
     }
+    private void buyShopItem(Resource r, String itemName, float cost, float hungerAdd, float sleepAdd, float moodAdd) {
+        if (r.getMoney() < cost) {
+            model.pushNotification("РќРµ С…РІР°С‚Р°РµС‚ РґРµРЅРµРі РЅР° " + itemName + " (РЅСѓР¶РЅРѕ " + (int) cost + " СЂСѓР±.)!");
+            return;
+        }
+        r.setMoney(r.getMoney() - cost);
+        if (hungerAdd > 0) r.setHunger(r.getHunger() + hungerAdd);
+        if (sleepAdd > 0) r.setSleep(r.getSleep() + sleepAdd);
+        if (moodAdd > 0) r.setMood(r.getMood() + moodAdd);
+        model.pushNotification("РљСѓРїРёР» " + itemName + " (-" + (int) cost + " СЂСѓР±.)!");
+    }
+    private void handleCanteenMenuInput() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
+            buyCanteenMeal("РљРѕРјРїР»РµРєСЃРЅС‹Р№ РѕР±РµРґ \"РЎС‹С‚С‹Р№ СЃС‚СѓРґРµРЅС‚\"", 250f, 70f, 30f, 0.5f);
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) {
+            buyCanteenMeal("РљРѕРјРїР»РµРєСЃРЅС‹Р№ РѕР±РµРґ \"Р‘С‹СЃС‚СЂС‹Р№ РїРµСЂРµРєСѓСЃ\"", 120f, 40f, 5f, 0.5f);
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) {
+            buyCanteenMeal("РљРѕРјРїР»РµРєСЃРЅС‹Р№ РѕР±РµРґ \"Р›РµРіРєРёР№ РѕР±РµРґ\"", 100f, 30f, 10f, 0.5f);
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_4)) {
+            buyCanteenMeal("РўРѕР»СЊРєРѕ РїРµСЂРІРѕРµ (СЃСѓРї)", 50f, 10f, 5f, 0.25f);
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_5)) {
+            buyCanteenMeal("РўРѕР»СЊРєРѕ РІС‚РѕСЂРѕРµ", 70f, 15f, 10f, 0.25f);
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_6)) {
+            buyCanteenMeal("Р“РѕСЂСЏС‡РёР№ С€РѕРєРѕР»Р°Рґ", 50f, 1f, 10f, 0.1f);
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_7)) {
+            buyCanteenMeal("РЎР»Р°РґРєР°СЏ Р±СѓР»РѕС‡РєР°", 40f, 5f, 10f, 0.1f);
+        }
+    }
+    private void buyCanteenMeal(String mealName, float cost, float hungerAdd, float moodAdd, float hoursSpent) {
+        Resource r = model.player.getResource();
+        if (r.getMoney() < cost) {
+            model.pushNotification("РќРµ С…РІР°С‚Р°РµС‚ РґРµРЅРµРі! РќСѓР¶РЅРѕ " + (int) cost + " СЂСѓР±.");
+            return;
+        }
+        r.setMoney(r.getMoney() - cost);
+        r.setHunger(r.getHunger() + hungerAdd);
+        r.setMood(r.getMood() + moodAdd);
+        model.gameTime.addHours(hoursSpent);
 
+        isCanteenMenuOpen = false;
+        model.pushNotification("Р’С‹ РєСѓРїРёР»Рё: " + mealName + " (-" + (int) cost + " СЂСѓР±., РЎС‹С‚РѕСЃС‚СЊ +" + (int) hungerAdd + ")");
+    }
+    private void renderCanteenMenu() {
+// РџРѕР»СѓРїСЂРѕР·СЂР°С‡РЅР°СЏ С‚РµРјРЅР°СЏ РїРѕРґР»РѕР¶РєР° СЃРЅРёР·Сѓ СЌРєСЂР°РЅР°
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        debugRenderer.setProjectionMatrix(game.camera.combined);
+        debugRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        debugRenderer.setColor(0.08f, 0.08f, 0.12f, 0.88f);
+        debugRenderer.rect(40, 75, 1200, 275);
+        debugRenderer.end();
+// Р Р°РјРєР° РІРѕРєСЂСѓРі РѕРєРЅР° РјРµРЅСЋ
+        debugRenderer.begin(ShapeRenderer.ShapeType.Line);
+        debugRenderer.setColor(Color.GOLD);
+        debugRenderer.rect(40, 75, 1200, 275);
+        debugRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+// РўРµРєСЃС‚ РјРµРЅСЋ (РјР°СЃС€С‚Р°Р± 0.85, С‡С‚РѕР±С‹ РґР»РёРЅРЅС‹Рµ РЅР°Р·РІР°РЅРёСЏ СЃ СЃРѕСЃС‚Р°РІРѕРј Р°РєРєСѓСЂР°С‚РЅРѕ РїРѕРјРµС‰Р°Р»РёСЃСЊ РІ СЃС‚СЂРѕРєСѓ)
+        game.batch.begin();
+        game.font.getData().setScale(0.85f);
+        game.font.setColor(Color.GOLD);
+        game.font.draw(game.batch, "РњР•РќР® РЎРўРћР›РћР’РћР™ РћР“РЈ (РЅР°Р¶РјРёС‚Рµ С†РёС„СЂСѓ 1-7 РґР»СЏ РїРѕРєСѓРїРєРё):", 60, 335);
+        game.font.setColor(Color.WHITE);
+        game.font.draw(game.batch, "(1) РљРѕРјРїР»РµРєСЃРЅС‹Р№ РѕР±РµРґ \"РЎС‹С‚С‹Р№ СЃС‚СѓРґРµРЅС‚\" (РїСЋСЂРµ, РєРѕС‚Р»РµС‚Р° РїРѕ-РєРёРµРІСЃРєРё, РєРѕРјРїРѕС‚, СЃР°Р»Р°С‚, С…Р»РµР±) - 250 СЂСѓР±. (+70 СЃС‹С‚РѕСЃС‚СЊ, +30 РЅР°СЃС‚СЂ.)", 60, 300);
+        game.font.draw(game.batch, "(2) РљРѕРјРїР»РµРєСЃРЅС‹Р№ РѕР±РµРґ \"Р‘С‹СЃС‚СЂС‹Р№ РїРµСЂРµРєСѓСЃ\" (2 Р±СѓС‚РµСЂР±СЂРѕРґР°, СЃРѕСЃРёСЃРєР° РІ С‚РµСЃС‚Рµ, РєРѕС„Рµ 3РІ1) - 120 СЂСѓР±. (+40 СЃС‹С‚РѕСЃС‚СЊ, +5 РЅР°СЃС‚СЂ.)", 60, 268);
+        game.font.draw(game.batch, "(3) РљРѕРјРїР»РµРєСЃРЅС‹Р№ РѕР±РµРґ \"Р›РµРіРєРёР№ РѕР±РµРґ\" (РєСѓСЂРёРЅС‹Р№ СЃСѓРї, РІРёРЅРµРіСЂРµС‚, С‡Р°Р№ СЃ Р»РёРјРѕРЅРѕРј, РєРѕРЅС„РµС‚Р°) - 100 СЂСѓР±. (+30 СЃС‹С‚РѕСЃС‚СЊ, +10 РЅР°СЃС‚СЂ.)", 60, 236);
+        game.font.draw(game.batch, "(4) РўРѕР»СЊРєРѕ РїРµСЂРІРѕРµ (Р»СЋР±РѕР№ СЃСѓРї) - 50 СЂСѓР±. (+10 СЃС‹С‚РѕСЃС‚СЊ, +5 РЅР°СЃС‚СЂ.)", 60, 204);
+        game.font.draw(game.batch, "(5) РўРѕР»СЊРєРѕ РІС‚РѕСЂРѕРµ (РіСЂРµС‡РєР° СЃ РєРѕС‚Р»РµС‚РѕР№ / РїСЋСЂРµ СЃ СЂС‹Р±РѕР№ / РјР°РєР°СЂРѕРЅС‹ СЃ СЃРѕСЃРёСЃРєРѕР№) - 70 СЂСѓР±. (+15 СЃС‹С‚РѕСЃС‚СЊ, +10 РЅР°СЃС‚СЂ.)", 60, 172);
+        game.font.draw(game.batch, "(6) Р“РѕСЂСЏС‡РёР№ С€РѕРєРѕР»Р°Рґ - 50 СЂСѓР±. (+1 СЃС‹С‚РѕСЃС‚СЊ, +10 РЅР°СЃС‚СЂ.)", 60, 140);
+        game.font.draw(game.batch, "(7) РЎР»Р°РґРєР°СЏ Р±СѓР»РѕС‡РєР° - 40 СЂСѓР±. (+5 СЃС‹С‚РѕСЃС‚СЊ, +10 РЅР°СЃС‚СЂ.)", 60, 108);
+        game.font.getData().setScale(1f); // РћР±СЏР·Р°С‚РµР»СЊРЅРѕ РІРѕР·РІСЂР°С‰Р°РµРј СЃС‚Р°РЅРґР°СЂС‚РЅС‹Р№ РјР°СЃС€С‚Р°Р± С€СЂРёС„С‚Р°!
+        game.batch.end();
+    }
     @Override
     public void dispose() {
         if (bgTexture != null) bgTexture.dispose();
@@ -1771,6 +2061,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.entities.PlayerAnimator;
 import com.imit.studentlife.managers.GameModel;
 
@@ -1783,13 +2074,18 @@ public class DormCorridorScreen extends BaseInteriorScreen {
     private float playerX = 120f;
     private float playerY = 210f;
     private float playerSize = 160f;
-    private float speed = 100f;
 
     private final float doorX = 630f;
     private final float doorY = 340f;
 
     public DormCorridorScreen(StudentLifeGame game, GameModel model) {
         super(game, model);
+    }
+
+    public DormCorridorScreen(StudentLifeGame game, GameModel model, float spawnX, float spawnY) {
+        super(game, model);
+        this.playerX = spawnX;
+        this.playerY = spawnY;
     }
 
     @Override
@@ -1839,21 +2135,29 @@ public class DormCorridorScreen extends BaseInteriorScreen {
 
         float dx = 0f;
         float dy = 0f;
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += Player.INDOOR_SPEED * delta;
 
         float[] pos = {playerX, playerY};
         movePlayerWithCollisions(dx, dy, playerSize, playerSize, pos);
         playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
         playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
-        boolean nearDoor = Math.abs((playerX + playerSize / 2f) - doorX) < 110f && playerY > 280f;
+        // 1. Р—РѕРЅР° РґРІРµСЂРё РІ РєРѕРјРЅР°С‚Сѓ (РїРѕ С†РµРЅС‚СЂСѓ СЃРІРµСЂС…Сѓ)
+        boolean nearRoomDoor = isPlayerInZone(playerX, playerY, playerSize, 550f, 730f, 300f, 400f);
+        // 2. Р—РѕРЅР° РІС‹С…РѕРґР° РЅР° СѓР»РёС†Сѓ (СЃР»РµРІР° РІ РєРѕСЂРёРґРѕСЂРµ)
+        boolean nearExitDoor = isPlayerInZone(playerX, playerY, playerSize, 0f, 150f, 0f, 360f);
 
-        if (nearDoor && Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            game.setScreen(new DormRoomScreen(game, model));
-            return;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            if (nearRoomDoor) {
+                game.setScreen(new DormRoomScreen(game, model));
+                return;
+            } else if (nearExitDoor) {
+                game.setScreen(new GameScreen(game, model));
+                return;
+            }
         }
 
         game.batch.setProjectionMatrix(game.camera.combined);
@@ -1861,28 +2165,25 @@ public class DormCorridorScreen extends BaseInteriorScreen {
         game.batch.draw(bgTexture, 0, 0, 1280, 720);
         game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, playerSize, playerSize);
 
-        if (nearDoor) {
-            game.font.draw(game.batch, "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё РІ РєРѕРјРЅР°С‚Сѓ", 500, 390);
-        } else {
-            game.font.draw(game.batch, "Р”РІРµСЂСЊ РІ РєРѕРјРЅР°С‚Сѓ", 500, 390);
+        if (nearRoomDoor) {
+            game.font.draw(game.batch, "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІРѕР№С‚Рё РІ РєРѕРјРЅР°С‚Сѓ", 20, 40);
+        } else if (nearExitDoor) {
+            game.font.draw(game.batch, "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІС‹Р№С‚Рё", 20, 40);
         }
 
-        game.font.draw(game.batch, "ESC - РІС‹Р№С‚Рё РЅР° СѓР»РёС†Сѓ", 20, 40);
+
         game.batch.end();
 
         if (showDebugColliders) {
             debugRenderer.setProjectionMatrix(game.camera.combined);
             debugRenderer.begin(ShapeRenderer.ShapeType.Line);
-
             debugRenderer.setColor(Color.RED);
             for (Rectangle rect : colliders) {
                 debugRenderer.rect(rect.x, rect.y, rect.width, rect.height);
             }
-
             debugRenderer.setColor(Color.GREEN);
             Rectangle footRect = getPlayerFootRect(playerX, playerY, playerSize, playerSize);
             debugRenderer.rect(footRect.x, footRect.y, footRect.width, footRect.height);
-
             debugRenderer.end();
         }
     }
@@ -1907,6 +2208,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.entities.PlayerAnimator;
 import com.imit.studentlife.managers.GameModel;
 import com.imit.studentlife.managers.Resource;
@@ -1918,13 +2220,18 @@ public class DormRoomScreen extends BaseInteriorScreen {
     private ShapeRenderer debugRenderer;
     private boolean showDebugColliders = false;
 
-    private float playerX = 605f;
-    private float playerY = 60f;
+    private float playerX = 590f;
+    private float playerY = 610f;
     private float playerSize = 105f;
-    private float speed = 100f;
 
     public DormRoomScreen(StudentLifeGame game, GameModel model) {
         super(game, model);
+    }
+
+    public DormRoomScreen(StudentLifeGame game, GameModel model, float spawnX, float spawnY) {
+        super(game, model);
+        this.playerX = spawnX;
+        this.playerY = spawnY;
     }
 
     @Override
@@ -2012,28 +2319,54 @@ public class DormRoomScreen extends BaseInteriorScreen {
 
         float dx = 0f;
         float dy = 0f;
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += Player.INDOOR_SPEED * delta;
 
         float[] pos = {playerX, playerY};
         movePlayerWithCollisions(dx, dy, playerSize, playerSize, pos);
         playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
         playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            boolean nearLeftBed = Math.abs(playerX - 35f) < 120f && Math.abs(playerY - 230f) < 120f;
-            boolean nearRightBed = Math.abs(playerX - 950f) < 120f && Math.abs(playerY - 250f) < 120f;
+        // РЈР·РєРёРµ Р·РѕРЅС‹ СЃС‚СЂРѕРіРѕ РїРµСЂРµРґ РєСЂРѕРІР°С‚СЏРјРё (С‡РµСЂРµР· СЃС‚РµРЅСѓ РЅРµ СЃСЂР°Р±РѕС‚Р°РµС‚)
+        boolean nearLeftBed = isPlayerInZone(playerX, playerY, playerSize, 0f, 115f, 165f, 315f);
+        boolean nearRightBed = isPlayerInZone(playerX, playerY, playerSize, 890f, 1020f, 185f, 315f);
+        boolean nearBed = nearLeftBed || nearRightBed;
 
-            if (nearLeftBed || nearRightBed) {
+        // Р’С‹С…РѕРґРЅР°СЏ РґРІРµСЂСЊ СЃРІРµСЂС…Сѓ РїРѕ С†РµРЅС‚СЂСѓ РєРѕСЂРёРґРѕСЂР°
+        boolean nearExitDoor = isPlayerInZone(playerX, playerY, playerSize, 565f, 715f, 580f, 720f);
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            if (nearExitDoor) {
+                game.setScreen(new DormCorridorScreen(game, model, 560f, 280f));
+                return;
+            } else if (nearBed) {
                 Resource r = model.player.getResource();
-                r.setSleep(100);
-                r.setHunger(Math.max(0, r.getHunger() - 15));
-                model.gameTime.addHours(8f);
-                model.pushNotification("Р’С‹СЃРїР°Р»СЃСЏ РІ РѕР±С‰Р°РіРµ! Р‘РѕРґСЂРѕСЃС‚СЊ: 100 (+8С‡)");
+                if (r.getSleep() > 75f) {
+                    model.pushNotification("Р’С‹ РЅРµ С…РѕС‚РёС‚Рµ СЃРїР°С‚СЊ (РЎРѕРЅ > 75)!");
+                } else if (r.getHunger() <= 15f) {
+                    model.pushNotification("Р’С‹ СЃР»РёС€РєРѕРј РіРѕР»РѕРґРЅС‹, С‡С‚РѕР±С‹ СѓСЃРЅСѓС‚СЊ! РЎРЅР°С‡Р°Р»Р° РїРѕРµС€СЊС‚Рµ.");
+                } else {
+                    r.setSleep(100);
+                    r.setHunger(Math.max(0, r.getHunger() - 15));
+                    model.gameTime.addHours(8f);
+                    model.pushNotification("Р’С‹СЃРїР°Р»СЃСЏ РІ РѕР±С‰Р°РіРµ! Р‘РѕРґСЂРѕСЃС‚СЊ: 100 (+8С‡)");
+                }
+            }
+
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.R) && nearBed) {
+            Resource r = model.player.getResource();
+            if (r.getHunger() <= 20f || r.getSleep() <= 15f) {
+                model.pushNotification("РЎРЅР°С‡Р°Р»Р° РїРѕРµС€СЊС‚Рµ РёР»Рё РїРѕСЃРїРёС‚Рµ, СЃРёР» РЅР° РѕС‚РґС‹С… РЅРµС‚!");
             } else {
-                model.pushNotification("РџРѕРґРѕР№РґРёС‚Рµ Р±Р»РёР¶Рµ Рє РєСЂРѕРІР°С‚Рё, С‡С‚РѕР±С‹ Р»РµС‡СЊ СЃРїР°С‚СЊ.");
+                r.setMood(Math.min(100, r.getMood() + 25));
+                r.setHunger(Math.max(0, r.getHunger() - 15));
+                r.setSleep(Math.max(0, r.getSleep() - 10));
+                model.gameTime.addHours(2f);
+                model.pushNotification("РћС‚РґРѕС…РЅСѓР» РІ РєРѕРјРЅР°С‚Рµ! РќР°СЃС‚СЂРѕРµРЅРёРµ +25 (+2С‡)");
             }
         }
 
@@ -2043,30 +2376,27 @@ public class DormRoomScreen extends BaseInteriorScreen {
         game.batch.setProjectionMatrix(game.camera.combined);
         game.batch.begin();
         game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, playerSize, playerSize);
-        game.font.draw(game.batch, "E - РїРѕСЃРїР°С‚СЊ (СЂСЏРґРѕРј СЃ РєСЂРѕРІР°С‚СЊСЋ)", 20, 65);
-        game.font.draw(game.batch, "ESC - РІС‹Р№С‚Рё РІ РєРѕСЂРёРґРѕСЂ", 20, 40);
+
+        if (nearExitDoor) {
+            game.font.draw(game.batch, "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ РІС‹Р№С‚Рё", 20, 40);
+        } else if (nearBed) {
+            game.font.draw(game.batch, "E - РїРѕСЃРїР°С‚СЊ (8С‡) | R - РѕС‚РґРѕС…РЅСѓС‚СЊ (2С‡, +РЅР°СЃС‚СЂРѕРµРЅРёРµ)", 20, 40);
+        }
+
         game.batch.end();
 
         if (showDebugColliders) {
             debugRenderer.setProjectionMatrix(game.camera.combined);
             debugRenderer.begin(ShapeRenderer.ShapeType.Line);
-
             debugRenderer.setColor(Color.RED);
             for (Rectangle rect : colliders) {
                 debugRenderer.rect(rect.x, rect.y, rect.width, rect.height);
             }
-
             debugRenderer.setColor(Color.GREEN);
             Rectangle footRect = getPlayerFootRect(playerX, playerY, playerSize, playerSize);
             debugRenderer.rect(footRect.x, footRect.y, footRect.width, footRect.height);
-
             debugRenderer.end();
         }
-    }
-
-    @Override
-    protected void onEscapePressed() {
-        game.setScreen(new DormCorridorScreen(game, model));
     }
 
     @Override
@@ -2089,10 +2419,16 @@ import com.imit.studentlife.StudentLifeGame;
 public class EndGameScreen implements Screen {
     private final StudentLifeGame game;
     private final boolean isWin;
+    private final String reason;
 
     public EndGameScreen(StudentLifeGame game, boolean isWin) {
+        this(game, isWin, "");
+    }
+
+    public EndGameScreen(StudentLifeGame game, boolean isWin, String reason) {
         this.game = game;
         this.isWin = isWin;
+        this.reason = reason;
     }
 
     @Override
@@ -2113,14 +2449,23 @@ public class EndGameScreen implements Screen {
         game.batch.begin();
         if (isWin) {
             game.font.setColor(0, 1, 0, 1);
-            game.font.draw(game.batch, "РЎР•РЎРЎРРЇ РЎР”РђРќРђ!", 300, 400);
+            game.font.draw(game.batch, "РЎР•РЎРЎРРЇ РЎР”РђРќРђ!", 300, 440);
             game.font.setColor(1, 1, 1, 1);
-            game.font.draw(game.batch, "Р’С‹ РїРµСЂРµС€Р»Рё РЅР° СЃР»РµРґСѓСЋС‰РёР№ РєСѓСЂСЃ", 250, 300);
+            game.font.draw(game.batch, "Р’С‹ РїРµСЂРµС€Р»Рё РЅР° СЃР»РµРґСѓСЋС‰РёР№ РєСѓСЂСЃ", 250, 340);
         } else {
             game.font.setColor(1, 0, 0, 1);
-            game.font.draw(game.batch, "РћРўР§РРЎР›Р•РќРР•...", 350, 400);
+            game.font.draw(game.batch, "РћРўР§РРЎР›Р•РќРР•...", 350, 440);
             game.font.setColor(1, 1, 1, 1);
-            game.font.draw(game.batch, "Р’С‹ РЅРµ СЃРґР°Р»Рё СЃРµСЃСЃРёСЋ", 350, 300);
+            game.font.draw(game.batch, "Р’С‹ РЅРµ СЃРґР°Р»Рё СЃРµСЃСЃРёСЋ", 350, 340);
+
+            // Р’С‹РІРѕРґРёРј РєРѕРЅРєСЂРµС‚РЅСѓСЋ РїСЂРёС‡РёРЅСѓ РѕС‚С‡РёСЃР»РµРЅРёСЏ СЃС‚Р°РЅРґР°СЂС‚РЅС‹Рј СЂР°Р·РјРµСЂРѕРј С€СЂРёС„С‚Р°
+            if (reason != null && !reason.isEmpty()) {
+                game.font.getData().setScale(1f);
+                game.font.setColor(1, 0.8f, 0.2f, 1); // Р–РµР»С‚Рѕ-Р·РѕР»РѕС‚РѕР№ Р°РєС†РµРЅС‚
+                game.font.draw(game.batch, reason, 300, 260);
+                game.font.getData().setScale(2f);
+                game.font.setColor(1, 1, 1, 1);
+            }
         }
         game.font.draw(game.batch, "РќР°Р¶РјРёС‚Рµ ESC РґР»СЏ РІС‹С…РѕРґР° РІ РјРµРЅСЋ", 250, 150);
         game.batch.end();
@@ -2194,16 +2539,26 @@ public class GameScreen implements Screen {
         handleInput();
         if (game.getScreen() != this) return;
 
-        model.update(delta);
-        if (model.isExpelled) {
-            game.setScreen(new EndGameScreen(game, false));
-            return;
-        }
+        // РџРѕРєР° РѕС‚РєСЂС‹С‚Рѕ РѕРєРЅРѕ РїРѕРґС‚РІРµСЂР¶РґРµРЅРёСЏ РІС‹С…РѕРґР°, РјРёСЂ РЅР° РїР°СѓР·Рµ
+        if (!model.isExitConfirmOpen) {
+            model.update(delta);
 
-        if (ExamManager.isExamDay(model.gameTime)) {
-            boolean passed = ExamManager.takeExam(model);
-            game.setScreen(new EndGameScreen(game, passed));
-            return;
+            if (model.justFainted) {
+                model.justFainted = false;
+                game.setScreen(new DormRoomScreen(game, model, 65f, 210f));
+                return;
+            }
+
+            if (model.isExpelled) {
+                game.setScreen(new EndGameScreen(game, false, model.expulsionReason));
+                return;
+            }
+
+            if (ExamManager.isExamDay(model.gameTime)) {
+                boolean passed = ExamManager.takeExam(model);
+                game.setScreen(new EndGameScreen(game, passed, model.expulsionReason));
+                return;
+            }
         }
 
         renderer.render(model);
@@ -2226,21 +2581,33 @@ public class GameScreen implements Screen {
     }
 
     private void handleInput() {
+        // Р•СЃР»Рё РѕРєРЅРѕ РїРѕРґС‚РІРµСЂР¶РґРµРЅРёСЏ РІС‹С…РѕРґР° СѓР¶Рµ РѕС‚РєСЂС‹С‚Рѕ вЂ” Р¶РґРµРј РѕС‚РІРµС‚Р° РёРіСЂРѕРєР°
+        if (model.isExitConfirmOpen) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.Y) || Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                model.isExitConfirmOpen = false;
+                game.setScreen(new MenuScreen(game));
+            } else if (Gdx.input.isKeyJustPressed(Input.Keys.N) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+                model.isExitConfirmOpen = false;
+            }
+            return; // Р‘Р»РѕРєРёСЂСѓРµРј РѕСЃС‚Р°Р»СЊРЅС‹Рµ РєР»Р°РІРёС€Рё, РїРѕРєР° РѕС‚РєСЂС‹С‚Рѕ РѕРєРЅРѕ
+        }
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new MenuScreen(game));
+            model.isExitConfirmOpen = true;
             return;
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.F5)) {
-            SaveManager.saveGame(model.player, model.gameTime);
+            SaveManager.saveGame(model);
             model.pushNotification("РРіСЂР° СЃРѕС…СЂР°РЅРµРЅР°!");
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) {
-            if (SaveManager.loadGame(model.player, model.gameTime)) {
+            if (SaveManager.loadGame(model)) {
                 model.pushNotification("РЎРѕС…СЂР°РЅРµРЅРёРµ Р·Р°РіСЂСѓР¶РµРЅРѕ!");
             }
         }
+
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             NPC nearNpc = null;
@@ -2263,39 +2630,55 @@ public class GameScreen implements Screen {
     }
 
     private void handleDialogue(NPC npc) {
-        if (npc.getName().equals("РџСЂРµРїРѕРґР°РІР°С‚РµР»СЊ")) {
-            Resource r = model.player.getResource();
-            if (!model.isLabPassed) {
-                if (r.getKnowledge() >= 30) {
-                    model.isLabPassed = true;
-                    r.setMoney(r.getMoney() + 500);
-                    model.pushNotification("РџСЂРµРїРѕРґР°РІР°С‚РµР»СЊ: Р›Р°Р±Р° Р·Р°С‡С‚РµРЅР°! (+500 СЂСѓР±.)");
-                } else {
-                    model.pushNotification("РџСЂРµРїРѕРґР°РІР°С‚РµР»СЊ: РРґРё РїРѕСѓС‡РёСЃСЊ (РЅСѓР¶РЅРѕ 30 Р·РЅР°РЅРёР№).");
-                }
-            } else {
-                model.pushNotification("РџСЂРµРїРѕРґР°РІР°С‚РµР»СЊ: РўС‹ СѓР¶Рµ СЃРґР°Р» Р»Р°Р±Сѓ, СЃРІРѕР±РѕРґРµРЅ.");
-            }
-        } else {
-            model.pushNotification("РЎС‚СѓРґРµРЅС‚ Р’Р°СЃСЏ: РџСЂРёРІРµС‚! РЎРѕРІРµС‚СѓСЋ РїРѕСЃРїР°С‚СЊ, Р° С‚Рѕ РІС‹Р»РµС‚РёС€СЊ.");
-        }
+        model.pushNotification("РЎС‚СѓРґРµРЅС‚ Р’Р°СЃСЏ: РџСЂРёРІРµС‚! РЎРѕРІРµС‚СѓСЋ РїРѕСЃРїР°С‚СЊ, Р° С‚Рѕ РІС‹Р»РµС‚РёС€СЊ.");
     }
 
     private void interact(GameObject obj) {
+        int hour = model.gameTime.getHour();
+
         switch (obj.getType()) {
             case GameObject.CORPUS_1:
+                if (hour < 8 || hour >= 20) {
+                    model.pushNotification("РљРѕСЂРїСѓСЃ в„–1 Р·Р°РєСЂС‹С‚ РЅР° РЅРѕС‡СЊ (СЂР°Р±РѕС‚Р°РµС‚ СЃ 08:00 РґРѕ 20:00)!");
+                    return;
+                }
                 game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 1, "Р”РѕС†РµРЅС‚ РРІР°РЅРѕРІР° Р•.Р’."));
                 break;
+
             case GameObject.CORPUS_2:
+                if (hour < 8 || hour >= 20) {
+                    model.pushNotification("РљРѕСЂРїСѓСЃ в„–2 Р·Р°РєСЂС‹С‚ РЅР° РЅРѕС‡СЊ (СЂР°Р±РѕС‚Р°РµС‚ СЃ 08:00 РґРѕ 20:00)!");
+                    return;
+                }
                 game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 2, "РџСЂРѕС„РµСЃСЃРѕСЂ РџРµС‚СЂРѕРІ Рђ.РЎ."));
                 break;
+
+            case GameObject.DESK:
+                if (hour < 8 || hour >= 20) {
+                    model.pushNotification("Р“Р»Р°РІРЅС‹Р№ РєРѕСЂРїСѓСЃ РћР“РЈ Р·Р°РєСЂС‹С‚ РЅР° РЅРѕС‡СЊ (СЂР°Р±РѕС‚Р°РµС‚ СЃ 08:00 РґРѕ 20:00)!");
+                    return;
+                }
+                game.setScreen(new BuildingScreen(game, model, obj.getType()));
+                break;
+
+            case GameObject.FOOD:
+                if (hour < 8 || hour >= 19) {
+                    model.pushNotification("РЎС‚РѕР»РѕРІР°СЏ Р·Р°РєСЂС‹С‚Р° (СЂР°Р±РѕС‚Р°РµС‚ СЃ 08:00 РґРѕ 19:00)!");
+                    return;
+                }
+                game.setScreen(new BuildingScreen(game, model, obj.getType()));
+                break;
+
+            case GameObject.SHOP:
+                if (hour < 8 || hour >= 22) {
+                    model.pushNotification("РњР°РіР°Р·РёРЅ Р·Р°РєСЂС‹С‚ (СЂР°Р±РѕС‚Р°РµС‚ СЃ 08:00 РґРѕ 22:00)!");
+                    return;
+                }
+                game.setScreen(new BuildingScreen(game, model, obj.getType()));
+                break;
+
             case GameObject.BED:
                 game.setScreen(new DormCorridorScreen(game, model));
-                break;
-            case GameObject.FOOD:
-            case GameObject.SHOP:
-            case GameObject.DESK:
-                game.setScreen(new BuildingScreen(game, model, obj.getType()));
                 break;
         }
     }
@@ -2339,6 +2722,7 @@ import com.imit.studentlife.StudentLifeGame;
 import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.managers.GameTime;
 import com.imit.studentlife.managers.SaveManager;
+import com.imit.studentlife.managers.GameModel;
 
 public class LoadGameScreen implements Screen {
     private final StudentLifeGame game;
@@ -2369,14 +2753,13 @@ public class LoadGameScreen implements Screen {
         }
 
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT) && hasSave) {
-            Player player = new Player(640, 360);
-            GameTime gameTime = new GameTime();
-
-            if (SaveManager.loadGame(player, gameTime)) {
-                game.setScreen(new GameScreen(game, player, gameTime));
+            GameModel loadedModel = new GameModel();
+            if (SaveManager.loadGame(loadedModel)) {
+                game.setScreen(new GameScreen(game, loadedModel));
                 return;
             }
         }
+
 
         game.batch.begin();
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);

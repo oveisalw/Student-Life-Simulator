@@ -30,6 +30,12 @@ public class DormRoomScreen extends BaseInteriorScreen {
         super(game, model);
     }
 
+    public DormRoomScreen(StudentLifeGame game, GameModel model, float spawnX, float spawnY) {
+        super(game, model);
+        this.playerX = spawnX;
+        this.playerY = spawnY;
+    }
+
     @Override
     public void show() {
         map = new TmxMapLoader().load("room_bg.tmx");
@@ -135,7 +141,7 @@ public class DormRoomScreen extends BaseInteriorScreen {
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             if (nearExitDoor) {
-                game.setScreen(new DormCorridorScreen(game, model));
+                game.setScreen(new DormCorridorScreen(game, model, 560f, 280f));
                 return;
             } else if (nearBed) {
                 Resource r = model.player.getResource();
