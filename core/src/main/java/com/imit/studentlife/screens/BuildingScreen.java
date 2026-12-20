@@ -24,7 +24,6 @@ public class BuildingScreen extends BaseInteriorScreen {
     private float playerY = 300f;
     private float playerSize = 128f;
 
-    // Флаг открытого меню в столовой
     private boolean isCanteenMenuOpen = false;
 
     public BuildingScreen(StudentLifeGame game, GameModel model, String buildingType) {
@@ -123,7 +122,6 @@ public class BuildingScreen extends BaseInteriorScreen {
         }
     }
 
-    // Определяем, у какого прилавка в магазине стоит игрок
     private boolean isNearExitDoor() {
         return isPlayerInZone(playerX, playerY, playerSize, 1040f, 1240f, 440f, 530f);
     }
@@ -131,22 +129,21 @@ public class BuildingScreen extends BaseInteriorScreen {
 
     private String getShopZone() {
         if (isPlayerInZone(playerX, playerY, playerSize, 355f, 525f, 435f, 505f)) {
-            return "fridge";  // Два холодильника сверху (энергетик)
+            return "fridge";
         }
         if (isPlayerInZone(playerX, playerY, playerSize, 635f, 765f, 435f, 505f)) {
-            return "bread";   // Стеллаж с хлебом под надписью ПРОДУКТЫ (булочка)
+            return "bread";
         }
         if (isPlayerInZone(playerX, playerY, playerSize, 815f, 1065f, 365f, 445f)) {
-            return "cashier"; // Стойка кассы под надписью КАССА (батончик)
+            return "cashier";
         }
         if (isPlayerInZone(playerX, playerY, playerSize, 445f, 700f, 255f, 415f)) {
-            return "shelf";   // Центральный стеллаж (сэндвич)
+            return "shelf";
         }
         return "none";
     }
 
 
-    // Проверяем, стоит ли игрок у кассы/раздачи в столовой
     private boolean isNearCanteenCounter() {
         float cx = playerX + playerSize / 2f;
         float cy = playerY + 16f;
@@ -176,7 +173,6 @@ public class BuildingScreen extends BaseInteriorScreen {
         playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
         playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
-        // Если отошли от кассы в столовой — закрываем меню автоматически
         if (isCanteenMenuOpen && !isNearCanteenCounter()) {
             isCanteenMenuOpen = false;
         }
@@ -190,12 +186,10 @@ public class BuildingScreen extends BaseInteriorScreen {
             handleBuildingAction();
         }
 
-        // Выбор блюда цифрами 1..7, когда открыто меню столовой
         if (isCanteenMenuOpen) {
             handleCanteenMenuInput();
         }
 
-        // Подработка в магазине на клавишу R
         if ("shop".equals(buildingType) && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             Resource r = model.player.getResource();
             int hour = model.gameTime.getHour();
@@ -221,7 +215,6 @@ public class BuildingScreen extends BaseInteriorScreen {
         game.font.draw(game.batch, getHintText(), 20, 40);
         game.batch.end();
 
-        // Отрисовка всплывающего окна меню в столовой
         if (isCanteenMenuOpen) {
             renderCanteenMenu();
         }
@@ -295,12 +288,12 @@ public class BuildingScreen extends BaseInteriorScreen {
         } else {
             if (model.schedule.isClassTimeNow(model.gameTime)) {
                 model.schedule.markCurrentClassAttended(model.gameTime);
-                r.study(2.5f); // Было 6f
+                r.study(2.5f);
                 r.setMood(r.getMood() - 3f);
                 model.gameTime.addHours(1.5f);
                 model.pushNotification("Сходил на лекцию в главном корпусе! Знания: " + (int) r.getKnowledge());
             } else {
-                r.study(0.8f); // Было 3f
+                r.study(0.8f);
                 model.gameTime.addHours(1f);
                 model.pushNotification("Позанимался в читальном зале! Знания: " + (int) r.getKnowledge());
             }
@@ -349,7 +342,7 @@ public class BuildingScreen extends BaseInteriorScreen {
         model.pushNotification("Вы купили: " + mealName + " (-" + (int) cost + " руб., Сытость +" + (int) hungerAdd + ")");
     }
     private void renderCanteenMenu() {
-// Полупрозрачная темная подложка снизу экрана
+
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         debugRenderer.setProjectionMatrix(game.camera.combined);
@@ -357,13 +350,13 @@ public class BuildingScreen extends BaseInteriorScreen {
         debugRenderer.setColor(0.08f, 0.08f, 0.12f, 0.88f);
         debugRenderer.rect(40, 75, 1200, 275);
         debugRenderer.end();
-// Рамка вокруг окна меню
+
         debugRenderer.begin(ShapeRenderer.ShapeType.Line);
         debugRenderer.setColor(Color.GOLD);
         debugRenderer.rect(40, 75, 1200, 275);
         debugRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
-// Текст меню (масштаб 0.85, чтобы длинные названия с составом аккуратно помещались в строку)
+
         game.batch.begin();
         game.font.getData().setScale(0.85f);
         game.font.setColor(Color.GOLD);
@@ -376,7 +369,7 @@ public class BuildingScreen extends BaseInteriorScreen {
         game.font.draw(game.batch, "(5) Только второе (гречка с котлетой / пюре с рыбой / макароны с сосиской) - 70 руб. (+15 сытость, +10 настр.)", 60, 172);
         game.font.draw(game.batch, "(6) Горячий шоколад - 50 руб. (+1 сытость, +10 настр.)", 60, 140);
         game.font.draw(game.batch, "(7) Сладкая булочка - 40 руб. (+5 сытость, +10 настр.)", 60, 108);
-        game.font.getData().setScale(1f); // Обязательно возвращаем стандартный масштаб шрифта!
+        game.font.getData().setScale(1f);
         game.batch.end();
     }
     @Override

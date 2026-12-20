@@ -47,26 +47,13 @@ public class DormCorridorScreen extends BaseInteriorScreen {
     private void setupColliders() {
         colliders.clear();
 
-        // 1. Верхняя стена (по границе плитки пола)
-        colliders.add(new Rectangle(0, 375, 1280, 375));
-
-        // 2. Левые шкафчики у стены
-        colliders.add(new Rectangle(0, 350, 135, 65));
-
-        // 3. Левая скамейка
-        colliders.add(new Rectangle(175, 350, 165, 55));
-
-        // 4. Левый цветок в горшке
-        colliders.add(new Rectangle(448, 355, 64, 60));
-
-        // 5. Правый цветок в горшке
-        colliders.add(new Rectangle(935, 355, 64, 60));
-
-        // 6. Правая скамейка
-        colliders.add(new Rectangle(1032, 350, 135, 55));
-
-        // 7. Правая мусорка и кулер с водой
-        colliders.add(new Rectangle(1190, 350, 90, 65));
+        colliders.add(new Rectangle(0, 375, 1280, 375));     // Верхняя стена
+        colliders.add(new Rectangle(0, 350, 135, 65));       // Левые шкафчики у стены
+        colliders.add(new Rectangle(175, 350, 165, 55));     // Левая скамейка
+        colliders.add(new Rectangle(448, 355, 64, 60));      // Левый цветок в горшке
+        colliders.add(new Rectangle(935, 355, 64, 60));      // Правый цветок в горшке
+        colliders.add(new Rectangle(1032, 350, 135, 55));    // Правая скамейка
+        colliders.add(new Rectangle(1190, 350, 90, 65));     // Правая мусорка и кулер
     }
 
     @Override
@@ -92,9 +79,7 @@ public class DormCorridorScreen extends BaseInteriorScreen {
         playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
         playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
-        // 1. Зона двери в комнату (по центру сверху)
         boolean nearRoomDoor = isPlayerInZone(playerX, playerY, playerSize, 550f, 730f, 300f, 400f);
-        // 2. Зона выхода на улицу (слева в коридоре)
         boolean nearExitDoor = isPlayerInZone(playerX, playerY, playerSize, 0f, 150f, 0f, 360f);
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
@@ -117,7 +102,6 @@ public class DormCorridorScreen extends BaseInteriorScreen {
         } else if (nearExitDoor) {
             game.font.draw(game.batch, "Нажмите E, чтобы выйти", 20, 40);
         }
-
 
         game.batch.end();
 

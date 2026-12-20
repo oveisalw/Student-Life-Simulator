@@ -113,16 +113,16 @@ public class GameRenderer {
 
         shapeRenderer.setProjectionMatrix(game.camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        // Затемняем весь экран на фоне
+
         shapeRenderer.setColor(0f, 0f, 0f, 0.65f);
         shapeRenderer.rect(0, 0, 1280, 720);
 
-        // Плашка диалогового окна по центру
+
         shapeRenderer.setColor(0.1f, 0.1f, 0.15f, 0.95f);
         shapeRenderer.rect(240, 260, 800, 200);
         shapeRenderer.end();
 
-        // Красная/золотая рамка
+
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(Color.SCARLET);
         shapeRenderer.rect(240, 260, 800, 200);

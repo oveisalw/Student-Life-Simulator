@@ -30,7 +30,6 @@ public class GameModel {
 
     public boolean isExitConfirmOpen = false;
 
-
     public GameModel() {
         player = new Player(640, 50);
         gameTime = new GameTime();
@@ -47,12 +46,11 @@ public class GameModel {
         objects.add(new GameObject(965, 515, GameObject.CORPUS_2));
         objects.add(new GameObject(630, 160, GameObject.SHOP));
 
-        // === КОЛЛИЗИИ ЗДАНИЙ (ПО РАЗМЕРУ КОРПУСОВ) ===
         walls.add(new Rectangle(512, 510, 256, 155));    // ОГУ (главный корпус)
         walls.add(new Rectangle(265, 515, 195, 135));    // Корпус №1
         walls.add(new Rectangle(820, 515, 215, 135));    // Корпус №2
         walls.add(new Rectangle(132, 275, 185, 185));    // Общежитие
-        walls.add(new Rectangle(955, 260, 195, 145));    // Столовая (с верандой)
+        walls.add(new Rectangle(955, 260, 195, 145));    // Столовая
         walls.add(new Rectangle(532, 138, 216, 95));     // Магазин
 
         addYardColliders();
@@ -61,35 +59,30 @@ public class GameModel {
     }
 
     private void addYardColliders() {
-        // === 1. ВНЕШНИЕ ГРАНИЦЫ И ЛЕС ПО КРАЯМ ===
         walls.add(new Rectangle(0, 665, 1280, 55));      // Верхняя полоса леса
         walls.add(new Rectangle(0, 0, 1280, 30));        // Нижняя полоса леса
         walls.add(new Rectangle(0, 38, 40, 627));        // Левый крайний ряд ёлок
         walls.add(new Rectangle(1240, 38, 40, 627));     // Правый крайний ряд ёлок
 
-        // === 2. ЛЕВЫЙ КВАРТАЛ (ВОКРУГ ОБЩЕЖИТИЯ) ===
         walls.add(new Rectangle(88, 458, 225, 68));      // Ёлки над общежитием
         walls.add(new Rectangle(88, 240, 42, 218));      // Левая полоса ёлок у общежития
         walls.add(new Rectangle(318, 240, 42, 185));     // Правая полоса ёлок у общежития
         walls.add(new Rectangle(88, 90, 272, 130));      // Левый нижний парк с остановкой
 
-        // === 3. ВЕРХНИЙ ЦЕНТР (ОКОЛО КОРПУСОВ И ОГУ) ===
         walls.add(new Rectangle(462, 515, 48, 130));     // Ёлки между Корпусом №1 и ОГУ
         walls.add(new Rectangle(770, 515, 48, 130));     // Ёлки между ОГУ и Корпусом №2
         walls.add(new Rectangle(390, 457, 65, 55));      // Квадрат с ёлками ниже Корпуса №1
         walls.add(new Rectangle(835, 457, 92, 55));      // Прямоугольник с ёлками ниже Корпуса №2
         walls.add(new Rectangle(1035, 457, 82, 55));     // Прямоугольник с ёлками правее Корпуса №2
 
-        // === 4. ПЛОЩАДЬ С ФОНТАНОМ ===
         walls.add(new Rectangle(610, 395, 74, 52));      // Центральный фонтан
         walls.add(new Rectangle(493, 415, 67, 52));      // Левая лавочка с кустами у фонтана
         walls.add(new Rectangle(725, 415, 67, 52));      // Правая лавочка с кустами у фонтана
 
-        // === 5. ЦЕНТРАЛЬНЫЕ АЛЛЕИ И СКВЕР ВОКРУГ МАГАЗИНА ===
         walls.add(new Rectangle(405, 345, 195, 30));     // Верхняя левая полоса кустов
         walls.add(new Rectangle(678, 345, 195, 30));     // Верхняя правая полоса кустов
-        walls.add(new Rectangle(830, 360, 43, 50));      // Выступ ёлок справа сверху (Г-образный угол)
-        walls.add(new Rectangle(405, 360, 43, 50));
+        walls.add(new Rectangle(830, 360, 43, 50));      // Выступ ёлок справа сверху
+        walls.add(new Rectangle(405, 360, 43, 50));      // Выступ ёлок слева сверху
 
         walls.add(new Rectangle(405, 248, 195, 45));     // Нижняя левая полоса кустов (над магазином)
         walls.add(new Rectangle(678, 248, 195, 45));     // Нижняя правая полоса кустов (над магазином)
@@ -99,7 +92,6 @@ public class GameModel {
         walls.add(new Rectangle(405, 90, 150, 25));      // Нижняя левая полоса кустов под магазином
         walls.add(new Rectangle(730, 90, 148, 25));      // Нижняя правая полоса кустов под магазином
 
-        // === 6. ПРАВЫЙ КВАРТАЛ (ВОКРУГ СТОЛОВОЙ) ===
         walls.add(new Rectangle(920, 402, 268, 26));     // Полоса кустов над столовой
         walls.add(new Rectangle(920, 260, 35, 142));     // Левая полоса деревьев сбоку от столовой
         walls.add(new Rectangle(1150, 185, 38, 217));    // Правая полоса деревьев сбоку от столовой

@@ -33,7 +33,6 @@ public class AuditoriumScreen extends BaseInteriorScreen {
     private Animation<TextureRegion> teacherAnimation;
     private float teacherStateTime = 0f;
 
-    // Спавним игрока возле выходной двери (справа у верхней стены, как в магазине)
     private float playerX = 1100f;
     private float playerY = 450f;
     private float playerSize = 128f;
@@ -73,15 +72,12 @@ public class AuditoriumScreen extends BaseInteriorScreen {
     private void setupColliders() {
         colliders.clear();
 
-        // Верхняя стена
-        colliders.add(new Rectangle(0, 518, 1280, 202));
+        colliders.add(new Rectangle(0, 518, 1280, 202));     // Верхняя стена
 
-        // Стол преподавателя и сам преподаватель
-        colliders.add(new Rectangle(35, 400, 100, 133));
-        colliders.add(new Rectangle(140, 450, 48, 72));
+        colliders.add(new Rectangle(35, 400, 100, 133));     // Стол преподавателя
+        colliders.add(new Rectangle(140, 450, 48, 72));      // Преподаватель
 
-        // 12 студенческих парт
-        float[] colX = {167f, 422f, 682f, 907f};
+        float[] colX = {167f, 422f, 682f, 907f};             // Студенческие парты
         float[] rowY = {295f, 165f, 40f};
         float deskW = 82f;
         float deskH = 74f;
@@ -117,12 +113,10 @@ public class AuditoriumScreen extends BaseInteriorScreen {
         playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
         playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
-        // 1. Проверяем зоны взаимодействия
         boolean nearExitDoor = isPlayerInZone(playerX, playerY, playerSize, 1040f, 1240f, 440f, 530f);
         boolean nearTeacher = Math.abs(playerX - teacherX) < 110f && Math.abs(playerY - teacherY) < 110f;
         boolean nearDesk = isNearAnyDesk();
 
-        // 2. Обрабатываем нажатие E
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             if (nearExitDoor) {
                 game.setScreen(new GameScreen(game, model));
@@ -133,12 +127,12 @@ public class AuditoriumScreen extends BaseInteriorScreen {
                 Resource r = model.player.getResource();
                 if (model.schedule.isClassTimeNow(model.gameTime)) {
                     model.schedule.markCurrentClassAttended(model.gameTime);
-                    r.study(2.5f); // Было 6f
+                    r.study(2.5f);
                     r.setMood(r.getMood() - 3f);
                     model.gameTime.addHours(1.5f);
                     model.pushNotification("Отсидел пару в корпусе №" + corpusNumber + "! Знания: " + (int) r.getKnowledge());
                 } else {
-                    r.study(0.8f); // Было 3f
+                    r.study(0.8f);
                     model.gameTime.addHours(1f);
                     model.pushNotification("Позанимался в аудитории! Знания: " + (int) r.getKnowledge());
                 }
@@ -155,7 +149,6 @@ public class AuditoriumScreen extends BaseInteriorScreen {
 
         game.font.draw(game.batch, teacherName, teacherX - 30, teacherY + 85);
 
-        // 3. Динамическая подсказка внизу экрана
         String hint;
         if (nearExitDoor) {
             hint = "Нажмите E, чтобы выйти";
@@ -199,7 +192,6 @@ public class AuditoriumScreen extends BaseInteriorScreen {
 
         for (float x : colX) {
             for (float y : rowY) {
-                // Расширяем зону на 35 пикселей вокруг каждой парты
                 if (footX >= x - 35f && footX <= x + deskW + 35f &&
                     footY >= y - 35f && footY <= y + deskH + 35f) {
                     return true;

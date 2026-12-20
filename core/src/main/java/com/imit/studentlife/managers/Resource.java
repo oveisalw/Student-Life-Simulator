@@ -45,23 +45,19 @@ public class Resource {
     }
 
     public void study(float baseAmount) {
-        // Настроение влияет на эффективность учебы
         float multiplier = 1.0f;
         if (mood >= 70f) {
-            multiplier = 1.2f; // На позитиве +20%
+            multiplier = 1.2f;
         } else if (mood < 30f) {
-            multiplier = 0.6f; // В тильте усваивается 60%
+            multiplier = 0.6f;
         }
 
         float gainedKnowledge = baseAmount * multiplier;
         knowledge = clamp(knowledge + gainedKnowledge);
 
-        // 1 пара (baseAmount = 6) отнимает 15 сна и 10 сытости
-        // За 3 пары уйдет 45 сна — к вечеру устанешь, но не упадешь в обморок
         sleep = clamp(sleep - 15f);
         hunger = clamp(hunger - 10f);
     }
-
 
     public void recoverFromFaint() {
         if (isStarving()) hunger = 40f;

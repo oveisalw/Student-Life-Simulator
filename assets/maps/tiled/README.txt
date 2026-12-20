@@ -1,6 +1,6 @@
 TILED FILES
 -----------
-Ready-made tilesets for the free Tiled map editor (https://www.mapeditor.org), tile size 32x32.
+Ready-made tilesets for the free Tiled map editor (https:
 
 - One .tsx tileset per tile sheet or tile folder in this pack (3 in total). They point at the
   PNGs already in the pack, so keep this tiled/ folder inside the pack folder.

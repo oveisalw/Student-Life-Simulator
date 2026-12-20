@@ -48,10 +48,9 @@ public class EndGameScreen implements Screen {
             game.font.setColor(1, 1, 1, 1);
             game.font.draw(game.batch, "Вы не сдали сессию", 350, 340);
 
-            // Выводим конкретную причину отчисления стандартным размером шрифта
             if (reason != null && !reason.isEmpty()) {
                 game.font.getData().setScale(1f);
-                game.font.setColor(1, 0.8f, 0.2f, 1); // Желто-золотой акцент
+                game.font.setColor(1, 0.8f, 0.2f, 1);
                 game.font.draw(game.batch, reason, 300, 260);
                 game.font.getData().setScale(2f);
                 game.font.setColor(1, 1, 1, 1);

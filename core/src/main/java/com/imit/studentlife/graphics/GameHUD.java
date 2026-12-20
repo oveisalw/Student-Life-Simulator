@@ -65,7 +65,7 @@ public class GameHUD {
         int labsDone = (model.isLabPassed ? 1 : 0) + (model.isLab2Passed ? 1 : 0);
         font.draw(batch, "Лабы: " + labsDone + " / 2  |  Сессия: 30 день", 980, 580);
 
-        font.setColor(Color.CYAN); // Можно выделить голубым или оставить белым (Color.WHITE)
+        font.setColor(Color.CYAN);
         font.draw(batch, model.schedule.getCurrentClassName(model.gameTime), 20, 95);
         font.setColor(Color.WHITE);
 

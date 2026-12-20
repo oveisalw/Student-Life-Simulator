@@ -54,7 +54,7 @@ public class GameScreen implements Screen {
         handleInput();
         if (game.getScreen() != this) return;
 
-        // Пока открыто окно подтверждения выхода, мир на паузе
+
         if (!model.isExitConfirmOpen) {
             model.update(delta);
 
@@ -96,7 +96,7 @@ public class GameScreen implements Screen {
     }
 
     private void handleInput() {
-        // Если окно подтверждения выхода уже открыто — ждем ответа игрока
+
         if (model.isExitConfirmOpen) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.Y) || Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
                 model.isExitConfirmOpen = false;
@@ -104,7 +104,7 @@ public class GameScreen implements Screen {
             } else if (Gdx.input.isKeyJustPressed(Input.Keys.N) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 model.isExitConfirmOpen = false;
             }
-            return; // Блокируем остальные клавиши, пока открыто окно
+            return;
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
