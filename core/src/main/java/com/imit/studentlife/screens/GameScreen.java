@@ -92,15 +92,16 @@ public class GameScreen implements Screen {
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.F5)) {
-            SaveManager.saveGame(model.player, model.gameTime);
+            SaveManager.saveGame(model);
             model.pushNotification("Игра сохранена!");
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) {
-            if (SaveManager.loadGame(model.player, model.gameTime)) {
+            if (SaveManager.loadGame(model)) {
                 model.pushNotification("Сохранение загружено!");
             }
         }
+
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             NPC nearNpc = null;
@@ -142,20 +143,51 @@ public class GameScreen implements Screen {
     }
 
     private void interact(GameObject obj) {
+        int hour = model.gameTime.getHour();
+
         switch (obj.getType()) {
             case GameObject.CORPUS_1:
+                if (hour < 8 || hour >= 20) {
+                    model.pushNotification("Корпус №1 закрыт на ночь (работает с 08:00 до 20:00)!");
+                    return;
+                }
                 game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 1, "Доцент Иванова Е.В."));
                 break;
+
             case GameObject.CORPUS_2:
+                if (hour < 8 || hour >= 20) {
+                    model.pushNotification("Корпус №2 закрыт на ночь (работает с 08:00 до 20:00)!");
+                    return;
+                }
                 game.setScreen(new AuditoriumScreen(game, model, "auditorium.tmx", 2, "Профессор Петров А.С."));
                 break;
+
+            case GameObject.DESK:
+                if (hour < 8 || hour >= 20) {
+                    model.pushNotification("Главный корпус ОГУ закрыт на ночь (работает с 08:00 до 20:00)!");
+                    return;
+                }
+                game.setScreen(new BuildingScreen(game, model, obj.getType()));
+                break;
+
+            case GameObject.FOOD:
+                if (hour < 8 || hour >= 19) {
+                    model.pushNotification("Столовая закрыта (работает с 08:00 до 19:00)!");
+                    return;
+                }
+                game.setScreen(new BuildingScreen(game, model, obj.getType()));
+                break;
+
+            case GameObject.SHOP:
+                if (hour < 8 || hour >= 22) {
+                    model.pushNotification("Магазин закрыт (работает с 08:00 до 22:00)!");
+                    return;
+                }
+                game.setScreen(new BuildingScreen(game, model, obj.getType()));
+                break;
+
             case GameObject.BED:
                 game.setScreen(new DormCorridorScreen(game, model));
-                break;
-            case GameObject.FOOD:
-            case GameObject.SHOP:
-            case GameObject.DESK:
-                game.setScreen(new BuildingScreen(game, model, obj.getType()));
                 break;
         }
     }

@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.imit.studentlife.StudentLifeGame;
 import com.imit.studentlife.managers.ExamManager;
 import com.imit.studentlife.managers.GameModel;
+import com.imit.studentlife.managers.SaveManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ public abstract class BaseInteriorScreen implements Screen {
     @Override
     public final void render(float delta) {
         model.updateInside(delta);
+
         if (model.isExpelled) {
             game.setScreen(new EndGameScreen(game, false));
             return;
@@ -43,9 +45,17 @@ public abstract class BaseInteriorScreen implements Screen {
             return;
         }
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            onEscapePressed();
-            return;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F5)) {
+            SaveManager.saveGame(model);
+            model.pushNotification("Игра сохранена!");
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) {
+            if (SaveManager.loadGame(model)) {
+                model.pushNotification("Сохранение загружено!");
+                game.setScreen(new GameScreen(game, model));
+                return;
+            }
         }
 
         renderInterior(delta);
@@ -57,8 +67,10 @@ public abstract class BaseInteriorScreen implements Screen {
 
     protected abstract void renderInterior(float delta);
 
-    protected void onEscapePressed() {
-        game.setScreen(new GameScreen(game, model));
+    protected boolean isPlayerInZone(float playerX, float playerY, float playerSize, float minX, float maxX, float minY, float maxY) {
+        float footX = playerX + playerSize / 2f;
+        float footY = playerY + 8f;
+        return footX >= minX && footX <= maxX && footY >= minY && footY <= maxY;
     }
 
     protected boolean hitsCollider(Rectangle rect) {

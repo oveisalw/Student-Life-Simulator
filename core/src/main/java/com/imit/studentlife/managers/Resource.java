@@ -10,9 +10,10 @@ public class Resource {
     private float mood;
     private float money;
 
-    private static final float HUNGER_RATE = 0.5f;
-    private static final float SLEEP_RATE = 0.3f;
-    private static final float MOOD_RATE = 0.1f;
+    private static final float HUNGER_RATE = 0.35f;
+    private static final float SLEEP_RATE = 0.25f;
+    private static final float MOOD_RATE = 0.08f;
+    private static final float KNOWLEDGE_DECAY_RATE = 0.04f; // ~5.7 знаний в игровой день
 
     public Resource() {
         this.hunger = 100f;
@@ -26,6 +27,7 @@ public class Resource {
         hunger = clamp(hunger - HUNGER_RATE * delta);
         sleep = clamp(sleep - SLEEP_RATE * delta);
         mood = clamp(mood - MOOD_RATE * delta);
+        knowledge = clamp(knowledge - KNOWLEDGE_DECAY_RATE * delta);
     }
 
     private float clamp(float value) {
@@ -51,18 +53,23 @@ public class Resource {
     }
 
     public void study(float baseAmount) {
+        // Настроение влияет на эффективность учебы
         float multiplier = 1.0f;
         if (mood >= 70f) {
-            multiplier = 1.25f;
+            multiplier = 1.2f; // На позитиве +20%
         } else if (mood < 30f) {
-            multiplier = 0.5f;
+            multiplier = 0.6f; // В тильте усваивается 60%
         }
 
         float gainedKnowledge = baseAmount * multiplier;
         knowledge = clamp(knowledge + gainedKnowledge);
-        sleep = clamp(sleep - baseAmount * 1.5f);
-        hunger = clamp(hunger - baseAmount * 0.8f);
+
+        // 1 пара (baseAmount = 6) отнимает 15 сна и 10 сытости
+        // За 3 пары уйдет 45 сна — к вечеру устанешь, но не упадешь в обморок
+        sleep = clamp(sleep - baseAmount * 2.5f);
+        hunger = clamp(hunger - baseAmount * 1.6f);
     }
+
 
     public void recoverFromFaint() {
         if (isStarving()) hunger = 40f;

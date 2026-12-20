@@ -10,6 +10,7 @@ import com.imit.studentlife.StudentLifeGame;
 import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.managers.GameTime;
 import com.imit.studentlife.managers.SaveManager;
+import com.imit.studentlife.managers.GameModel;
 
 public class LoadGameScreen implements Screen {
     private final StudentLifeGame game;
@@ -40,14 +41,13 @@ public class LoadGameScreen implements Screen {
         }
 
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT) && hasSave) {
-            Player player = new Player(640, 360);
-            GameTime gameTime = new GameTime();
-
-            if (SaveManager.loadGame(player, gameTime)) {
-                game.setScreen(new GameScreen(game, player, gameTime));
+            GameModel loadedModel = new GameModel();
+            if (SaveManager.loadGame(loadedModel)) {
+                game.setScreen(new GameScreen(game, loadedModel));
                 return;
             }
         }
+
 
         game.batch.begin();
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);

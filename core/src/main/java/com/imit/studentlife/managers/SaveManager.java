@@ -3,7 +3,6 @@ package com.imit.studentlife.managers;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
-import com.imit.studentlife.entities.Player;
 
 public class SaveManager {
     private static final String SAVE_FILE = "save.json";
@@ -13,32 +12,38 @@ public class SaveManager {
         public float hunger, sleep, knowledge, mood, money;
         public float timeInMinutes;
         public int day;
+        public int missedClasses;
+        public int faintCount;
+        public boolean isLabPassed;
+        public boolean isLab2Passed;
     }
 
-    public static void saveGame(Player player, GameTime gameTime) {
+    public static void saveGame(GameModel model) {
         SaveData data = new SaveData();
-        data.x = player.getX();
-        data.y = player.getY();
+        data.x = model.player.getX();
+        data.y = model.player.getY();
 
-        Resource r = player.getResource();
+        Resource r = model.player.getResource();
         data.hunger = r.getHunger();
         data.sleep = r.getSleep();
         data.knowledge = r.getKnowledge();
         data.mood = r.getMood();
         data.money = r.getMoney();
 
-        data.timeInMinutes = gameTime.getTimeInMinutes();
-        data.day = gameTime.getDay();
+        data.timeInMinutes = model.gameTime.getTimeInMinutes();
+        data.day = model.gameTime.getDay();
+
+        data.missedClasses = model.missedClasses;
+        data.faintCount = model.faintCount;
+        data.isLabPassed = model.isLabPassed;
+        data.isLab2Passed = model.isLab2Passed;
 
         Json json = new Json();
-        String jsonString = json.toJson(data);
-
         FileHandle file = Gdx.files.local(SAVE_FILE);
-        file.writeString(jsonString, false);
-        System.out.println("Игра сохранена в " + file.file().getAbsolutePath());
+        file.writeString(json.toJson(data), false);
     }
 
-    public static boolean loadGame(Player player, GameTime gameTime) {
+    public static boolean loadGame(GameModel model) {
         FileHandle file = Gdx.files.local(SAVE_FILE);
         if (!file.exists()) return false;
 
@@ -46,17 +51,23 @@ public class SaveManager {
             Json json = new Json();
             SaveData data = json.fromJson(SaveData.class, file.readString());
 
-            player.setPosition(data.x, data.y);
+            model.player.setPosition(data.x, data.y);
 
-            Resource r = player.getResource();
+            Resource r = model.player.getResource();
             r.setHunger(data.hunger);
             r.setSleep(data.sleep);
             r.setKnowledge(data.knowledge);
             r.setMood(data.mood);
             r.setMoney(data.money);
 
-            gameTime.setTimeInMinutes(data.timeInMinutes);
-            gameTime.setDay(data.day);
+            model.gameTime.setTimeInMinutes(data.timeInMinutes);
+            model.gameTime.setDay(data.day);
+
+            model.missedClasses = data.missedClasses;
+            model.faintCount = data.faintCount;
+            model.isLabPassed = data.isLabPassed;
+            model.isLab2Passed = data.isLab2Passed;
+            model.isExpelled = false;
 
             return true;
         } catch (Exception e) {

@@ -60,7 +60,14 @@ public class GameHUD {
         font.draw(batch, "День: " + model.gameTime.getDay(), 1050, 700);
         font.draw(batch, "Время: " + String.format("%02d:%02d", model.gameTime.getHour(), model.gameTime.getMinute()), 1050, 670);
         font.draw(batch, "Деньги: " + (int) r.getMoney() + " руб.", 1050, 640);
+
         font.draw(batch, "Пропуски: " + model.missedClasses + " / " + GameModel.MAX_MISSED_CLASSES, 1050, 610);
+        int labsDone = (model.isLabPassed ? 1 : 0) + (model.isLab2Passed ? 1 : 0);
+        font.draw(batch, "Лабы: " + labsDone + " / 2  |  Сессия: 30 день", 980, 580);
+
+        font.setColor(Color.CYAN); // Можно выделить голубым или оставить белым (Color.WHITE)
+        font.draw(batch, model.schedule.getCurrentClassName(model.gameTime), 20, 95);
+        font.setColor(Color.WHITE);
 
         if (model.lastNotification != null && !model.lastNotification.isEmpty()) {
             font.setColor(Color.YELLOW);

@@ -63,8 +63,6 @@ public class GameRenderer {
             game.font.draw(game.batch, npc.getName(), npc.getX(), npc.getY() + 40);
         }
 
-        game.font.draw(game.batch, model.schedule.getCurrentClassName(model.gameTime), 20, 50);
-
         game.batch.end();
 
         game.hud.renderAll(game.batch, model, game.camera);

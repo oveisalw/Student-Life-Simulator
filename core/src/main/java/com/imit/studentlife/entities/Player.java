@@ -7,9 +7,12 @@ import com.imit.studentlife.managers.Resource;
 public class Player {
     public static final float WIDTH = 64f;
     public static final float HEIGHT = 64f;
-    private float x, y;
-    private float speed = 70f;
+    private static final float OUTDOOR_SPEED = 160f;
+    public static final float INDOOR_SPEED = 180f;
     private Resource resource = new Resource();
+
+    private float x, y;
+    private float speed = OUTDOOR_SPEED;
 
     public Player(float startX, float startY) {
         this.x = startX;

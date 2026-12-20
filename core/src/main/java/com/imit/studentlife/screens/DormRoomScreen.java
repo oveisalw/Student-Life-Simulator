@@ -10,6 +10,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.Player;
 import com.imit.studentlife.entities.PlayerAnimator;
 import com.imit.studentlife.managers.GameModel;
 import com.imit.studentlife.managers.Resource;
@@ -21,10 +22,9 @@ public class DormRoomScreen extends BaseInteriorScreen {
     private ShapeRenderer debugRenderer;
     private boolean showDebugColliders = false;
 
-    private float playerX = 605f;
-    private float playerY = 60f;
+    private float playerX = 590f;
+    private float playerY = 610f;
     private float playerSize = 105f;
-    private float speed = 100f;
 
     public DormRoomScreen(StudentLifeGame game, GameModel model) {
         super(game, model);
@@ -115,28 +115,54 @@ public class DormRoomScreen extends BaseInteriorScreen {
 
         float dx = 0f;
         float dy = 0f;
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += Player.INDOOR_SPEED * delta;
 
         float[] pos = {playerX, playerY};
         movePlayerWithCollisions(dx, dy, playerSize, playerSize, pos);
         playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
         playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            boolean nearLeftBed = Math.abs(playerX - 35f) < 120f && Math.abs(playerY - 230f) < 120f;
-            boolean nearRightBed = Math.abs(playerX - 950f) < 120f && Math.abs(playerY - 250f) < 120f;
+        // Узкие зоны строго перед кроватями (через стену не сработает)
+        boolean nearLeftBed = isPlayerInZone(playerX, playerY, playerSize, 0f, 115f, 165f, 315f);
+        boolean nearRightBed = isPlayerInZone(playerX, playerY, playerSize, 890f, 1020f, 185f, 315f);
+        boolean nearBed = nearLeftBed || nearRightBed;
 
-            if (nearLeftBed || nearRightBed) {
+        // Выходная дверь сверху по центру коридора
+        boolean nearExitDoor = isPlayerInZone(playerX, playerY, playerSize, 565f, 715f, 580f, 720f);
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            if (nearExitDoor) {
+                game.setScreen(new DormCorridorScreen(game, model));
+                return;
+            } else if (nearBed) {
                 Resource r = model.player.getResource();
-                r.setSleep(100);
-                r.setHunger(Math.max(0, r.getHunger() - 15));
-                model.gameTime.addHours(8f);
-                model.pushNotification("Выспался в общаге! Бодрость: 100 (+8ч)");
+                if (r.getSleep() > 75f) {
+                    model.pushNotification("Вы не хотите спать (Сон > 75)!");
+                } else if (r.getHunger() <= 15f) {
+                    model.pushNotification("Вы слишком голодны, чтобы уснуть! Сначала поешьте.");
+                } else {
+                    r.setSleep(100);
+                    r.setHunger(Math.max(0, r.getHunger() - 15));
+                    model.gameTime.addHours(8f);
+                    model.pushNotification("Выспался в общаге! Бодрость: 100 (+8ч)");
+                }
+            }
+
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.R) && nearBed) {
+            Resource r = model.player.getResource();
+            if (r.getHunger() <= 20f || r.getSleep() <= 15f) {
+                model.pushNotification("Сначала поешьте или поспите, сил на отдых нет!");
             } else {
-                model.pushNotification("Подойдите ближе к кровати, чтобы лечь спать.");
+                r.setMood(Math.min(100, r.getMood() + 25));
+                r.setHunger(Math.max(0, r.getHunger() - 15));
+                r.setSleep(Math.max(0, r.getSleep() - 10));
+                model.gameTime.addHours(2f);
+                model.pushNotification("Отдохнул в комнате! Настроение +25 (+2ч)");
             }
         }
 
@@ -146,30 +172,27 @@ public class DormRoomScreen extends BaseInteriorScreen {
         game.batch.setProjectionMatrix(game.camera.combined);
         game.batch.begin();
         game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, playerSize, playerSize);
-        game.font.draw(game.batch, "E - поспать (рядом с кроватью)", 20, 65);
-        game.font.draw(game.batch, "ESC - выйти в коридор", 20, 40);
+
+        if (nearExitDoor) {
+            game.font.draw(game.batch, "Нажмите E, чтобы выйти", 20, 40);
+        } else if (nearBed) {
+            game.font.draw(game.batch, "E - поспать (8ч) | R - отдохнуть (2ч, +настроение)", 20, 40);
+        }
+
         game.batch.end();
 
         if (showDebugColliders) {
             debugRenderer.setProjectionMatrix(game.camera.combined);
             debugRenderer.begin(ShapeRenderer.ShapeType.Line);
-
             debugRenderer.setColor(Color.RED);
             for (Rectangle rect : colliders) {
                 debugRenderer.rect(rect.x, rect.y, rect.width, rect.height);
             }
-
             debugRenderer.setColor(Color.GREEN);
             Rectangle footRect = getPlayerFootRect(playerX, playerY, playerSize, playerSize);
             debugRenderer.rect(footRect.x, footRect.y, footRect.width, footRect.height);
-
             debugRenderer.end();
         }
-    }
-
-    @Override
-    protected void onEscapePressed() {
-        game.setScreen(new DormCorridorScreen(game, model));
     }
 
     @Override
