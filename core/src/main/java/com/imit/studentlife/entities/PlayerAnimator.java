@@ -1,4 +1,4 @@
-package com.imit.studentlife;
+package com.imit.studentlife.entities;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -11,7 +11,6 @@ public class PlayerAnimator {
     private Texture idleSheet;
     private Texture walkSheet;
 
-    // 5 строк спрайтшита: 0 - вниз, 1 - диаг. вниз, 2 - вбок, 3 - диаг. вверх, 4 - вверх (спина)
     private Animation<TextureRegion>[] walkAnimations;
     private Animation<TextureRegion>[] idleAnimations;
 
@@ -68,11 +67,11 @@ public class PlayerAnimator {
             } else if (down) {
                 direction = 0; facingLeft = false;
             } else if (up) {
-                direction = 4; facingLeft = false; // Спина (5-я строка)
+                direction = 4; facingLeft = false;
             } else if (right) {
-                direction = 2; facingLeft = false; // Профиль вправо (3-я строка)
+                direction = 2; facingLeft = false;
             } else if (left) {
-                direction = 2; facingLeft = true;  // Профиль влево (отражение 3-й строки)
+                direction = 2; facingLeft = true;
             }
         }
     }

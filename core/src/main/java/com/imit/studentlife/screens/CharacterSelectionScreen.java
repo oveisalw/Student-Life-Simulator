@@ -1,4 +1,4 @@
-package com.imit.studentlife;
+package com.imit.studentlife.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
+import com.imit.studentlife.StudentLifeGame;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +22,6 @@ public class CharacterSelectionScreen implements Screen {
     private Texture arrowRightTexture;
     private BitmapFont font;
 
-    // Текстуры для первого персонажа
     private Texture frame1Texture;
     private Texture frame2Texture;
     private Texture frame3Texture;
@@ -29,18 +29,15 @@ public class CharacterSelectionScreen implements Screen {
     private Animation<TextureRegion> char1Animation;
     private float stateTime = 0f;
 
-    // Списки для остальных персонажей (2, 3, 4)
     private List<Texture> staticCharacterTextures;
     private int currentCharacterIndex = 0;
     private final int TOTAL_CHARACTERS = 4;
 
-    // Размеры и позиция персонажа
     private final float CHAR_WIDTH = 300f;
     private final float CHAR_HEIGHT = 500f;
     private float charX, charY;
-    private Rectangle rectCharacter; // Область клика по персонажу для старта игры
+    private Rectangle rectCharacter;
 
-    // Кнопка листания
     private final float ARROW_SIZE = 100f;
     private Rectangle rectArrowRight;
     private Vector3 touchPoint;
@@ -58,37 +55,28 @@ public class CharacterSelectionScreen implements Screen {
         font = new BitmapFont();
         font.getData().setScale(2f);
 
-        // 1. Загружаем 3 кадра для первого персонажа
         frame1Texture = new Texture("char_1_frame1.png");
         frame2Texture = new Texture("char_1_frame2.png");
         frame3Texture = new Texture("char_1_frame3.png");
 
         firstFrame = new TextureRegion(frame1Texture);
-
         TextureRegion[] loopFrames = new TextureRegion[] {
             new TextureRegion(frame2Texture),
             new TextureRegion(frame3Texture)
         };
-
         char1Animation = new Animation<>(0.6f, loopFrames);
         char1Animation.setPlayMode(Animation.PlayMode.LOOP);
 
-        // 2. Загружаем текстуры для остальных персонажей (2, 3, 4)
         staticCharacterTextures = new ArrayList<>();
         staticCharacterTextures.add(new Texture("char_2.png"));
         staticCharacterTextures.add(new Texture("char_3.png"));
         staticCharacterTextures.add(new Texture("char_4.png"));
 
         touchPoint = new Vector3();
-
-        // Позиция персонажа по центру
         charX = (1280f / 2f) - (CHAR_WIDTH / 2f);
         charY = (720f / 2f) - (CHAR_HEIGHT / 2f) - 50f;
-
-        // Прямоугольник для клика по персонажу (чтобы начать игру)
         rectCharacter = new Rectangle(charX, charY, CHAR_WIDTH, CHAR_HEIGHT);
 
-        // Позиция кнопки справа
         float arrowX = 1280f - ARROW_SIZE - 50f;
         float arrowY = (720f / 2f) - (ARROW_SIZE / 2f);
         rectArrowRight = new Rectangle(arrowX, arrowY, ARROW_SIZE, ARROW_SIZE);
@@ -97,12 +85,11 @@ public class CharacterSelectionScreen implements Screen {
     @Override
     public void render(float delta) {
         stateTime += delta;
-
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        if (Gdx.input.isKeyPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new NewGameScreen(game));
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            game.setScreen(new MenuScreen(game));
             dispose();
             return;
         }
@@ -114,50 +101,32 @@ public class CharacterSelectionScreen implements Screen {
         isArrowPressed = isLeftPressed && rectArrowRight.contains(touchPoint.x, touchPoint.y);
 
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-            // 1. Проверяем клик по стрелке (листание персонажей)
             if (rectArrowRight.contains(touchPoint.x, touchPoint.y)) {
                 currentCharacterIndex++;
-                if (currentCharacterIndex >= TOTAL_CHARACTERS) {
-                    currentCharacterIndex = 0;
-                }
-                if (currentCharacterIndex == 0) {
-                    stateTime = 0f;
-                }
-                System.out.println("-> Выбран персонаж индекс: " + currentCharacterIndex);
-            }
-            // 2. Проверяем клик по самому персонажу (старт игры)
-            else if (rectCharacter.contains(touchPoint.x, touchPoint.y)) {
-                System.out.println("-> Персонаж выбран! Запуск игры (GameScreen)...");
+                if (currentCharacterIndex >= TOTAL_CHARACTERS) currentCharacterIndex = 0;
+                if (currentCharacterIndex == 0) stateTime = 0f;
+            } else if (rectCharacter.contains(touchPoint.x, touchPoint.y)) {
                 game.setScreen(new GameScreen(game));
+                dispose();
                 return;
             }
         }
 
-        // --- Отрисовка ---
         game.batch.begin();
-
-        // 1. Фон
         game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
 
-        // 2. Отображение персонажа
         if (currentCharacterIndex == 0) {
-            TextureRegion currentFrame;
-            if (stateTime < 0.6f) {
-                currentFrame = firstFrame;
-            } else {
-                currentFrame = char1Animation.getKeyFrame(stateTime - 0.6f, true);
-            }
+            TextureRegion currentFrame = (stateTime < 0.6f)
+                ? firstFrame
+                : char1Animation.getKeyFrame(stateTime - 0.6f, true);
             game.batch.draw(currentFrame, charX, charY, CHAR_WIDTH, CHAR_HEIGHT);
         } else {
             Texture staticTex = staticCharacterTextures.get(currentCharacterIndex - 1);
             game.batch.draw(staticTex, charX, charY, CHAR_WIDTH, CHAR_HEIGHT);
         }
 
-        // 3. Текст с именем
-        String charName = "STUDENT " + (currentCharacterIndex + 1);
-        font.draw(game.batch, charName, charX + 50f, charY + CHAR_HEIGHT + 40f);
+        font.draw(game.batch, "STUDENT " + (currentCharacterIndex + 1), charX + 50f, charY + CHAR_HEIGHT + 40f);
 
-        // 4. Кнопка "Вправо"
         if (isArrowPressed) {
             float pSize = ARROW_SIZE * 0.9f;
             float pX = rectArrowRight.x + (ARROW_SIZE - pSize) / 2f;
@@ -166,7 +135,6 @@ public class CharacterSelectionScreen implements Screen {
         } else {
             game.batch.draw(arrowRightTexture, rectArrowRight.x, rectArrowRight.y, ARROW_SIZE, ARROW_SIZE);
         }
-
         game.batch.end();
     }
 
@@ -180,13 +148,9 @@ public class CharacterSelectionScreen implements Screen {
         if (backgroundTexture != null) backgroundTexture.dispose();
         if (arrowRightTexture != null) arrowRightTexture.dispose();
         if (font != null) font.dispose();
-
         if (frame1Texture != null) frame1Texture.dispose();
         if (frame2Texture != null) frame2Texture.dispose();
         if (frame3Texture != null) frame3Texture.dispose();
-
-        for (Texture texture : staticCharacterTextures) {
-            texture.dispose();
-        }
+        for (Texture texture : staticCharacterTextures) texture.dispose();
     }
 }

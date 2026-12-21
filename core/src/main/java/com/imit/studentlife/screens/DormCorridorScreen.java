@@ -1,95 +1,128 @@
-package com.imit.studentlife;
+package com.imit.studentlife.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.imit.studentlife.StudentLifeGame;
+import com.imit.studentlife.entities.Player;
+import com.imit.studentlife.entities.PlayerAnimator;
+import com.imit.studentlife.managers.GameModel;
 
-public class DormCorridorScreen implements Screen {
-    private final StudentLifeGame game;
-    private GameModel model;
+public class DormCorridorScreen extends BaseInteriorScreen {
+    private Texture bgTexture;
+    private PlayerAnimator playerAnimator;
+    private ShapeRenderer debugRenderer;
+    private boolean showDebugColliders = false;
 
-    private Texture backgroundTexture;
-    private Texture playerTexture; // 👈 Добавили текстуру игрока
-    private BitmapFont font;
+    private float playerX = 120f;
+    private float playerY = 210f;
+    private float playerSize = 160f;
 
-    private float doorX = 600f;
-    private float doorY = 300f;
-
-    private float playerX = 300f;
-    private float playerY = 300f;
+    private final float doorX = 630f;
+    private final float doorY = 340f;
 
     public DormCorridorScreen(StudentLifeGame game, GameModel model) {
-        this.game = game;
-        this.model = model;
+        super(game, model);
+    }
+
+    public DormCorridorScreen(StudentLifeGame game, GameModel model, float spawnX, float spawnY) {
+        super(game, model);
+        this.playerX = spawnX;
+        this.playerY = spawnY;
     }
 
     @Override
     public void show() {
-        backgroundTexture = new Texture("corridor_bg.jpg");
-        playerTexture = new Texture("char_stasy.png"); // 👈 Загружаем спрайт игрока
+        bgTexture = new Texture("corridor_bg.png");
+        playerAnimator = new PlayerAnimator();
+        debugRenderer = new ShapeRenderer();
 
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("font.ttf"));
-        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        parameter.size = 32;
-        parameter.characters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789:!?., ESCesc";
-        font = generator.generateFont(parameter);
-        generator.dispose();
+        setupColliders();
+    }
+
+    private void setupColliders() {
+        colliders.clear();
+
+        colliders.add(new Rectangle(0, 375, 1280, 375));     // Верхняя стена
+        colliders.add(new Rectangle(0, 350, 135, 65));       // Левые шкафчики у стены
+        colliders.add(new Rectangle(175, 350, 165, 55));     // Левая скамейка
+        colliders.add(new Rectangle(448, 355, 64, 60));      // Левый цветок в горшке
+        colliders.add(new Rectangle(935, 355, 64, 60));      // Правый цветок в горшке
+        colliders.add(new Rectangle(1032, 350, 135, 55));    // Правая скамейка
+        colliders.add(new Rectangle(1190, 350, 90, 65));     // Правая мусорка и кулер
     }
 
     @Override
-    public void render(float delta) {
+    protected void renderInterior(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // Управление игроком
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) playerY += 200f * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) playerY -= 200f * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) playerX -= 200f * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) playerX += 200f * delta;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
+            showDebugColliders = !showDebugColliders;
+        }
 
-        // Вход в комнату
+        playerAnimator.update(delta);
+
+        float dx = 0f;
+        float dy = 0f;
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) dy += Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) dy -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) dx -= Player.INDOOR_SPEED * delta;
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) dx += Player.INDOOR_SPEED * delta;
+
+        float[] pos = {playerX, playerY};
+        movePlayerWithCollisions(dx, dy, playerSize, playerSize, pos);
+        playerX = Math.max(0, Math.min(1280 - playerSize, pos[0]));
+        playerY = Math.max(0, Math.min(720 - playerSize, pos[1]));
+
+        boolean nearRoomDoor = isPlayerInZone(playerX, playerY, playerSize, 550f, 730f, 300f, 400f);
+        boolean nearExitDoor = isPlayerInZone(playerX, playerY, playerSize, 0f, 150f, 0f, 360f);
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            if (Math.abs(playerX - doorX) < 60f && Math.abs(playerY - doorY) < 60f) {
+            if (nearRoomDoor) {
                 game.setScreen(new DormRoomScreen(game, model));
-                dispose();
+                return;
+            } else if (nearExitDoor) {
+                game.setScreen(new GameScreen(game, model));
                 return;
             }
         }
 
-        // Выход в игру
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new GameScreen(game, model));
-            dispose();
-            return;
+        game.batch.setProjectionMatrix(game.camera.combined);
+        game.batch.begin();
+        game.batch.draw(bgTexture, 0, 0, 1280, 720);
+        game.batch.draw(playerAnimator.getCurrentFrame(), playerX, playerY, playerSize, playerSize);
+
+        if (nearRoomDoor) {
+            game.font.draw(game.batch, "Нажмите E, чтобы войти в комнату", 20, 40);
+        } else if (nearExitDoor) {
+            game.font.draw(game.batch, "Нажмите E, чтобы выйти", 20, 40);
         }
 
-        game.batch.begin();
-        game.batch.draw(backgroundTexture, 0, 0, 1280, 720);
-
-        // Дверь (текст)
-        font.draw(game.batch, "Дверь в комнату", doorX - 100, doorY + 100);
-
-        // 👇 Рисуем персонажа вместо текста
-        game.batch.draw(playerTexture, playerX, playerY, Player.WIDTH, Player.HEIGHT);
-
-        font.draw(game.batch, "ESC - выйти в игру", 20, 50);
-
         game.batch.end();
-    }
 
-    @Override public void resize(int width, int height) {}
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() {}
+        if (showDebugColliders) {
+            debugRenderer.setProjectionMatrix(game.camera.combined);
+            debugRenderer.begin(ShapeRenderer.ShapeType.Line);
+            debugRenderer.setColor(Color.RED);
+            for (Rectangle rect : colliders) {
+                debugRenderer.rect(rect.x, rect.y, rect.width, rect.height);
+            }
+            debugRenderer.setColor(Color.GREEN);
+            Rectangle footRect = getPlayerFootRect(playerX, playerY, playerSize, playerSize);
+            debugRenderer.rect(footRect.x, footRect.y, footRect.width, footRect.height);
+            debugRenderer.end();
+        }
+    }
 
     @Override
     public void dispose() {
-        if (backgroundTexture != null) backgroundTexture.dispose();
-        if (playerTexture != null) playerTexture.dispose(); // 👈 Освобождаем память
-        if (font != null) font.dispose();
+        if (bgTexture != null) bgTexture.dispose();
+        if (playerAnimator != null) playerAnimator.dispose();
+        if (debugRenderer != null) debugRenderer.dispose();
     }
 }
