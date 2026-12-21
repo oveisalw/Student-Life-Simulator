@@ -94,7 +94,7 @@ public class GameRenderer {
         switch (type) {
             case GameObject.BED:      return "Общежитие | Нажмите E, чтобы войти";
             case GameObject.FOOD:     return "Столовая (08:00 - 19:00) | Нажмите E, чтобы войти";
-            case GameObject.SHOP:     return "Магазин (08:00 - 22:00) | Нажмите E, чтобы войти";
+            case GameObject.SHOP: return "Магазин (06:00 - 22:00) | Нажмите E, чтобы войти";
             case GameObject.DESK:     return "Главный корпус ОГУ (08:00 - 20:00) | Нажмите E, чтобы войти";
             case GameObject.CORPUS_1: return "Корпус №1 (08:00 - 20:00) | Нажмите E, чтобы войти";
             case GameObject.CORPUS_2: return "Корпус №2 (08:00 - 20:00) | Нажмите E, чтобы войти";

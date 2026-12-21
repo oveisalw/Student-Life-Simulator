@@ -194,8 +194,8 @@ public class BuildingScreen extends BaseInteriorScreen {
             Resource r = model.player.getResource();
             int hour = model.gameTime.getHour();
 
-            if (hour < 8 || hour >= 22) {
-                model.pushNotification("Смена закончена! Магазин закрывается на ночь (работает до 22:00).");
+            if (hour < 6 || hour >= 22) {
+                model.pushNotification("Смена закончена! Магазин закрывается на ночь (работает с 06:00 до 22:00).");
             } else if (r.getHunger() <= 15f || r.getSleep() <= 20f) {
                 model.pushNotification("Слишком устал или голоден для работы!");
             } else {

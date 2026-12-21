@@ -202,8 +202,8 @@ public class GameScreen implements Screen {
                 break;
 
             case GameObject.SHOP:
-                if (hour < 8 || hour >= 22) {
-                    model.pushNotification("Магазин закрыт (работает с 08:00 до 22:00)!");
+                if (hour < 6 || hour >= 22) {
+                    model.pushNotification("Магазин закрыт (работает с 06:00 до 22:00)!");
                     return;
                 }
                 game.setScreen(new BuildingScreen(game, model, obj.getType()));
